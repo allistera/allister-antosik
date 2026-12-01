@@ -6,7 +6,7 @@ const links = [
   { href: '/', label: 'Home', current: pathname === '/' },
   { href: '/blog/', label: 'Blog', current: pathname.startsWith('/blog') },
 ];
-const linkClass = 'text-zinc-300 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 p-1 rounded aria-[current=page]:text-emerald-400';
+const linkClass = 'text-zinc-300 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 inline-flex min-h-11 items-center px-2 rounded aria-[current=page]:text-emerald-400';
 ---
 <header
   class="py-6 border-b border-zinc-800 flex justify-between items-center w-full gap-4"

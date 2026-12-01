@@ -21,7 +21,7 @@ const projects = [
   {
     name: 'pyscrypt-manager',
     description: [
-      'A sleek, modern Home Assistant user interface and custom Lovelace card to manage, list, configure, and execute pyScripts on Home Assistant natively.',
+      'A Home Assistant interface and custom Lovelace card to list, configure, and run pyScripts without leaving Home Assistant.',
     ],
     url: 'https://github.com/allistera/pyscrypt-manager',
     language: 'Python',
@@ -48,7 +48,8 @@ const projects = [
   {
     name: 'Githup',
     description: [
-      'Githup is a Python command-line tool that uses a pool of Claude Agent SDK workers to maintain multiple GitHub repositories in parallel. It reads a list of repositories and settings from YAML or CLI flags, clones each target into an isolated workspace, detects its dependency tooling, updates compatible dependencies and lockfiles, checks and remediates Dependabot alerts where possible, then opens a pull request rather than touching the default branch. By default it also waits for PR CI checks and asks the worker to fix failures, while dry-run mode provides a safe analysis-only preview.',
+      'A Python command-line tool that uses a pool of Claude Agent SDK workers to maintain multiple GitHub repositories in parallel. For each repository it updates compatible dependencies and lockfiles, remediates Dependabot alerts where possible, then opens a pull request rather than touching the default branch.',
+      'By default it waits for PR CI checks and asks the worker to fix failures. Dry-run mode gives an analysis-only preview.',
     ],
     url: 'https://github.com/allistera/githup',
     language: 'Python',
@@ -57,32 +58,29 @@ const projects = [
 ---
 
 {projects.map((project) => (
-  <article class="project-card p-6 rounded bg-zinc-900 border border-zinc-800 flex flex-col justify-between gap-4 hover:border-emerald-500 transition-colors">
-    <div class="flex flex-col gap-2">
-      <h3 class="text-xl font-bold text-zinc-100 font-mono tracking-wide">{project.name}</h3>
-      <div class="project-description flex flex-col gap-2 text-sm text-zinc-400 leading-relaxed">
-        {project.description.map((paragraph) => <p>{paragraph}</p>)}
-        {'sourceLabel' in project && (
-          <p>
-            {project.sourceLabel}:{' '}
-            <a href={project.url} target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 break-all">
-              {project.url}
-            </a>
-          </p>
-        )}
-      </div>
-    </div>
-
-    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400 font-mono pt-4 border-t border-zinc-800">
-      <span>Language: <strong class="text-emerald-400">{project.language}</strong></span>
+  <article class="project-card grid gap-x-8 gap-y-2 py-6 md:grid-cols-[15rem_1fr]">
+    <div class="flex flex-col items-start gap-1">
+      <h3 class="text-lg font-bold text-zinc-100 tracking-wide">{project.name}</h3>
+      <span class="text-xs text-zinc-400">Language: <strong class="text-emerald-400">{project.language}</strong></span>
       <a
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        class="text-emerald-400 hover:text-emerald-300 break-all"
+        class="inline-flex min-h-11 items-center rounded text-xs text-emerald-400 underline underline-offset-2 hover:text-emerald-300 break-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
       >
         allistera/{project.name}
       </a>
+    </div>
+    <div class="project-description flex max-w-[65ch] flex-col gap-2 text-sm text-zinc-400 leading-relaxed">
+      {project.description.map((paragraph) => <p>{paragraph}</p>)}
+      {'sourceLabel' in project && (
+        <p>
+          {project.sourceLabel}:{' '}
+          <a href={project.url} target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 break-all">
+            {project.url}
+          </a>
+        </p>
+      )}
     </div>
   </article>
 ))}

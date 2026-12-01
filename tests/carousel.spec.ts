@@ -46,8 +46,8 @@ test.describe('Screenshot carousel', () => {
 
     for (const dot of await carousel.locator('.carousel-dot').all()) {
       const box = await dot.boundingBox();
-      expect(box?.width).toBeGreaterThanOrEqual(24);
-      expect(box?.height).toBeGreaterThanOrEqual(24);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
     }
   });
 

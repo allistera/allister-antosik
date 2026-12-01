@@ -9,7 +9,6 @@ const posts = (await getPublishedPosts()).map((post) => ({
   readingTime: `${readingTimeMinutes(post.body)} min read`,
 }));
 
-// Collect all unique tags
 const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
 ---
 
@@ -32,20 +31,19 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
         </div>
         <a
           href="/rss.xml"
-          class="text-sm font-mono text-emerald-400 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded p-1 self-start sm:self-auto"
+          class="text-sm font-mono text-emerald-400 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 inline-flex min-h-11 items-center rounded px-1 self-start sm:self-auto"
         >
           RSS feed →
         </a>
       </div>
     </section>
 
-    <!-- Tag Cloud -->
     {allTags.length > 0 && (
       <section class="flex flex-wrap gap-2 py-2 border-y border-zinc-900" role="group" aria-label="Filter posts by tag">
         <span class="text-xs text-zinc-400 font-mono self-center mr-2" aria-hidden="true">Filter by Tag:</span>
         <button
           type="button"
-          class="tag-filter-btn px-2.5 py-1 text-xs font-mono rounded bg-emerald-500 text-zinc-950 font-bold hover:bg-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          class="tag-filter-btn min-h-11 px-3 text-xs font-mono rounded bg-emerald-500 text-zinc-950 font-bold hover:bg-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           data-tag="all"
           aria-pressed="true">
           [ All ]
@@ -53,7 +51,7 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
         {allTags.map(tag => (
           <button
             type="button"
-            class="tag-filter-btn px-2.5 py-1 text-xs font-mono rounded bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-emerald-500 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            class="tag-filter-btn min-h-11 px-3 text-xs font-mono rounded bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-emerald-500 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             data-tag={tag}
             aria-pressed="false">
             #{tag}
@@ -62,23 +60,22 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
       </section>
     )}
 
-    <!-- Posts Grid -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full" id="blog-posts-list">
+    <section class="flex w-full max-w-3xl flex-col divide-y divide-zinc-800 border-y border-zinc-800" id="blog-posts-list">
       {posts.length === 0 ? (
         <div class="col-span-full text-center text-zinc-400 font-mono py-12">
           No articles published yet.
         </div>
       ) : (
         posts.map(post => (
-          <article 
-            class="blog-post-card p-6 rounded bg-zinc-900 border border-zinc-800 flex flex-col justify-between gap-4 hover:border-emerald-500 transition-colors"
+          <article
+            class="blog-post-card flex flex-col gap-3 py-6"
             data-tags={JSON.stringify(post.data.tags)}>
             <div class="flex flex-col gap-2">
               <div class="flex justify-between items-center text-xs text-zinc-400 font-mono">
                 <span>{new Date(post.data.pubDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                 <span class="reading-time">{post.readingTime}</span>
               </div>
-              <a href={`/blog/${post.id}/`} class="group">
+              <a href={`/blog/${post.id}/`} class="group rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                 <h2 class="text-xl font-bold text-zinc-100 font-mono tracking-wide group-hover:text-emerald-400 transition-colors text-balance">
                   {post.data.title}
                 </h2>
@@ -89,9 +86,9 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
             </div>
 
             {post.data.tags.length > 0 && (
-              <div class="flex flex-wrap gap-2 pt-4 border-t border-zinc-800">
+              <div class="flex flex-wrap gap-2">
                 {post.data.tags.map(tag => (
-                  <span class="blog-card-tag px-2 py-0.5 text-xs font-mono rounded bg-zinc-950 text-emerald-400 border border-zinc-800">
+                  <span class="blog-card-tag px-2 py-0.5 text-xs font-mono rounded bg-zinc-900 text-emerald-400 border border-zinc-800">
                     #{tag}
                   </span>
                 ))}
@@ -112,7 +109,6 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
         btn.addEventListener('click', () => {
           const selectedTag = btn.getAttribute('data-tag');
 
-          // Highlight selected filter button
           filterButtons.forEach(b => {
             const selected = b === btn;
             b.setAttribute('aria-pressed', String(selected));
@@ -125,7 +121,6 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
             }
           });
 
-          // Filter posts
           posts.forEach(post => {
             if (selectedTag === 'all') {
               post.classList.remove('hidden');

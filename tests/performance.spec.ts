@@ -39,6 +39,19 @@ test.describe('Performance loading boundaries', () => {
     await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
   });
 
+  test('TC-PERF-02C: Search control shows a focus indicator for keyboard users', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+
+    const trigger = page.locator('.site-search-trigger');
+    await expect(trigger).toHaveCSS('outline-style', 'none');
+
+    await page.locator('header a[href="/"]').first().focus();
+    await page.keyboard.press('Tab');
+
+    await expect(trigger.locator('button')).toBeFocused();
+    await expect(trigger).toHaveCSS('outline-style', 'solid');
+  });
+
   test('TC-PERF-02B: Search retries after its script fails to load', async ({ page }) => {
     let attempts = 0;
     const pageErrors: string[] = [];

@@ -30,9 +30,6 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const readingTime = readingTimeMinutes(post.body);
 
-// getPublishedPosts already called in getStaticPaths; in static build this
-// is cached, but avoid double-fetch by reusing when possible. For now keep
-// single call and derive related from it to avoid extra sorting/filtering.
 const published = await getPublishedPosts();
 const related = getRelatedPosts(post, published, 3);
 
@@ -58,14 +55,12 @@ const title = pageTitle(post.data.title);
   <Header />
 
   <main id="main-content" class="py-12 flex-1 flex flex-col gap-6 w-full max-w-3xl mx-auto" data-pagefind-body>
-    <!-- Breadcrumb / Back Link -->
     <div class="mb-4">
-      <a href="/blog/" class="text-emerald-400 hover:text-emerald-300 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 p-1 rounded">
+      <a href="/blog/" class="text-emerald-400 hover:text-emerald-300 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 inline-flex min-h-11 items-center px-1 rounded">
         &lt;_ Back to Blog
       </a>
     </div>
 
-    <!-- Article Header -->
     <header class="flex flex-col gap-3 pb-6 border-b border-zinc-800">
       <div class="flex items-center gap-4 text-xs text-zinc-400 font-mono">
         <time datetime={new Date(post.data.pubDate).toISOString()}>
@@ -77,8 +72,7 @@ const title = pageTitle(post.data.title);
       <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-zinc-100 font-mono text-balance">
         {post.data.title}
       </h1>
-      
-      <!-- Tags -->
+
       {post.data.tags.length > 0 && (
         <div class="flex flex-wrap gap-2 pt-2" aria-label="Tags">
           {post.data.tags.map((tag: string) => (
@@ -92,7 +86,6 @@ const title = pageTitle(post.data.title);
 
     <TableOfContents headings={headings} />
 
-    <!-- Markdown Content Body -->
     <article class="max-w-none text-zinc-300 font-sans text-[1.0625rem] leading-relaxed">
       <Content />
     </article>
@@ -174,11 +167,10 @@ const title = pageTitle(post.data.title);
 </script>
 
 <style is:global>
-  /* Markdown content styling overrides */
   article h1, article h2, article h3, article h4 {
     font-family: var(--font-mono);
     font-weight: 700;
-    color: rgb(244, 244, 245);
+    color: var(--color-zinc-100);
     margin-top: 2rem;
     margin-bottom: 0.75rem;
     letter-spacing: -0.025em;
@@ -188,20 +180,24 @@ const title = pageTitle(post.data.title);
     scroll-margin-top: 1.5rem;
   }
   article h1 { font-size: 2.25rem; }
-  article h2 { font-size: 1.5rem; border-left: 3px solid rgb(52, 211, 153); padding-left: 0.75rem; }
+  article h2 { font-size: 1.5rem; border-left: 3px solid var(--color-emerald-400); padding-left: 0.75rem; }
   article h3 { font-size: 1.25rem; }
   
+  /* Prose keeps a readable measure; code blocks and tables use the full column. */
+  article > :where(p, ul, ol, blockquote) {
+    max-width: 32rem;
+  }
   article p {
     margin-bottom: 1.25rem;
     text-wrap: pretty;
   }
   article a {
-    color: rgb(52, 211, 153);
+    color: var(--color-emerald-400);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
   article a:hover {
-    color: rgb(110, 231, 183);
+    color: var(--color-emerald-300);
   }
   article ol {
     list-style-type: decimal;
@@ -209,10 +205,10 @@ const title = pageTitle(post.data.title);
     margin-bottom: 1.25rem;
   }
   article blockquote {
-    border-left: 3px solid rgb(63, 63, 70);
+    border-left: 3px solid var(--color-zinc-700);
     padding-left: 1rem;
     margin: 1.5rem 0;
-    color: rgb(161, 161, 170);
+    color: var(--color-zinc-400);
   }
   article img {
     max-width: 100%;
@@ -246,7 +242,7 @@ const title = pageTitle(post.data.title);
   article th,
   article td {
     padding: 0.625rem 0.875rem;
-    border: 1px solid rgb(39, 39, 42);
+    border: 1px solid var(--color-zinc-800);
     text-align: left;
     vertical-align: top;
   }
@@ -254,13 +250,13 @@ const title = pageTitle(post.data.title);
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 0.8125rem;
-    color: rgb(244, 244, 245);
-    background-color: rgb(24, 24, 27);
-    border-bottom: 1px solid rgb(63, 63, 70);
+    color: var(--color-zinc-100);
+    background-color: var(--color-zinc-900);
+    border-bottom: 1px solid var(--color-zinc-700);
     white-space: nowrap;
   }
   article tbody tr:nth-child(even) {
-    background-color: rgb(24 24 27 / 0.5);
+    background-color: color-mix(in oklab, var(--color-zinc-900) 50%, transparent);
   }
   article td > code {
     white-space: nowrap;
@@ -268,7 +264,7 @@ const title = pageTitle(post.data.title);
 
   /* Shiki code blocks — keep chrome only; token colors come from Shiki inline styles */
   article pre.astro-code {
-    border: 1px solid rgb(39, 39, 42);
+    border: 1px solid var(--color-zinc-800);
     padding: 1rem;
     border-radius: 0.25rem;
     overflow-x: auto;
@@ -288,8 +284,8 @@ const title = pageTitle(post.data.title);
   /* Inline code only (not Shiki tokens inside pre) */
   article :not(pre) > code {
     font-family: var(--font-mono);
-    color: rgb(110, 231, 183);
-    background-color: rgb(24, 24, 27);
+    color: var(--color-emerald-300);
+    background-color: var(--color-zinc-900);
     padding: 0.125rem 0.25rem;
     border-radius: 0.125rem;
     font-size: 0.875em;
@@ -309,9 +305,9 @@ const title = pageTitle(post.data.title);
     line-height: 1;
     padding: 0.35rem 0.55rem;
     border-radius: 0.25rem;
-    border: 1px solid rgb(63, 63, 70);
-    background: rgb(24, 24, 27);
-    color: rgb(161, 161, 170);
+    border: 1px solid var(--color-zinc-700);
+    background: var(--color-zinc-900);
+    color: var(--color-zinc-400);
     cursor: pointer;
     opacity: 0.85;
     transition: color 0.15s, border-color 0.15s, background 0.15s, opacity 0.15s;
@@ -319,12 +315,18 @@ const title = pageTitle(post.data.title);
   .copy-code-btn:hover,
   .copy-code-btn:focus-visible {
     opacity: 1;
-    color: rgb(52, 211, 153);
-    border-color: rgb(16, 185, 129);
+    color: var(--color-emerald-400);
+    border-color: var(--color-emerald-500);
     outline: none;
   }
   .copy-code-btn.copied {
-    color: rgb(16, 185, 129);
-    border-color: rgb(16, 185, 129);
+    color: var(--color-emerald-500);
+    border-color: var(--color-emerald-500);
+  }
+  @media (pointer: coarse) {
+    .copy-code-btn {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
   }
 </style>

@@ -9,7 +9,7 @@ import Footer from '../components/Footer.astro';
 
   <main id="main-content" class="py-12 flex-1 flex flex-col items-center justify-center gap-6 w-full text-center" data-pagefind-ignore>
     <div class="font-mono flex flex-col gap-3 items-center">
-      <div class="text-6xl font-bold text-red-500 tracking-wider motion-safe:animate-pulse">
+      <div class="text-6xl font-bold text-red-500 tracking-tight leading-none motion-safe:animate-pulse">
         [ 404_ ]
       </div>
       <h1 class="text-2xl font-bold text-zinc-100 mt-2">
@@ -21,10 +21,10 @@ import Footer from '../components/Footer.astro';
     </div>
 
     <div class="mt-4 flex flex-wrap justify-center gap-3">
-      <a href="/blog/" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold font-mono text-sm rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+      <a href="/blog/" class="inline-flex min-h-11 items-center px-5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold font-mono text-sm rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
         &gt;_ Return to Blog
       </a>
-      <a href="/" class="px-5 py-2.5 border border-zinc-700 text-zinc-300 font-mono text-sm rounded hover:border-emerald-500 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+      <a href="/" class="inline-flex min-h-11 items-center px-5 border border-zinc-700 text-zinc-300 font-mono text-sm rounded hover:border-emerald-500 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
         Go home
       </a>
     </div>

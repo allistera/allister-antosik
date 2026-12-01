@@ -106,16 +106,16 @@
 <style is:global>
   /* ── Pagefind Component UI (v1.5+) dark zinc / emerald theme ── */
   :root {
-    --pf-text: #f4f4f5;
-    --pf-text-secondary: #a1a1aa;
-    --pf-text-muted: #a1a1aa;
-    --pf-background: #09090b;
-    --pf-border: #27272a;
-    --pf-border-focus: #34d399;
-    --pf-skeleton: #18181b;
-    --pf-skeleton-shine: #27272a;
-    --pf-hover: #18181b;
-    --pf-mark: #34d399;
+    --pf-text: var(--color-zinc-100);
+    --pf-text-secondary: var(--color-zinc-400);
+    --pf-text-muted: var(--color-zinc-400);
+    --pf-background: var(--color-zinc-950);
+    --pf-border: var(--color-zinc-800);
+    --pf-border-focus: var(--color-emerald-400);
+    --pf-skeleton: var(--color-zinc-900);
+    --pf-skeleton-shine: var(--color-zinc-800);
+    --pf-hover: var(--color-zinc-900);
+    --pf-mark: var(--color-emerald-400);
     --pf-scroll-shadow: rgba(0, 0, 0, 0.45);
 
     --pf-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -127,7 +127,7 @@
     --pf-error-text: #fca5a5;
     --pf-error-text-secondary: #f87171;
 
-    --pf-outline-focus: #34d399;
+    --pf-outline-focus: var(--color-emerald-400);
     --pf-outline-width: 2px;
     --pf-outline-offset: 2px;
 
@@ -162,10 +162,10 @@
     cursor: pointer;
     width: 100%;
     min-width: 0;
-    border: 1px solid #27272a;
+    border: 1px solid var(--color-zinc-800);
     border-radius: 0.25rem;
-    background: #18181b;
-    color: #a1a1aa;
+    background: var(--color-zinc-900);
+    color: var(--color-zinc-400);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     transition:
       border-color 0.15s ease,
@@ -174,13 +174,18 @@
       background-color 0.15s ease;
   }
 
+  /* Focus lands on the inner button, never on the custom element itself. */
   .site-search-trigger:hover,
-  .site-search-trigger:focus-visible {
-    border-color: #34d399;
-    color: #d4d4d8;
+  .site-search-trigger:has(:focus-visible) {
+    border-color: var(--color-emerald-400);
+    color: var(--color-zinc-300);
     background: #1f1f23;
-    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
-    outline: none;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-emerald-400) 25%, transparent);
+  }
+
+  .site-search-trigger:has(:focus-visible) {
+    outline: 2px solid var(--color-emerald-400);
+    outline-offset: 2px;
   }
 
   .site-search-trigger__button {
@@ -195,6 +200,7 @@
     width: 100%;
     align-items: center;
     gap: 0.625rem;
+    min-height: 2.75rem;
     padding: 0.55rem 0.75rem;
   }
 
@@ -202,7 +208,7 @@
     width: 0.95rem;
     height: 0.95rem;
     flex-shrink: 0;
-    color: #34d399;
+    color: var(--color-emerald-400);
   }
 
   .site-search-trigger__placeholder {
@@ -218,20 +224,20 @@
 
   .site-search-trigger__placeholder::before {
     content: ">_ ";
-    color: #34d399;
+    color: var(--color-emerald-400);
     opacity: 0.85;
   }
 
   .site-search-trigger__kbd {
     flex-shrink: 0;
     display: none;
-    border: 1px solid #3f3f46;
+    border: 1px solid var(--color-zinc-700);
     border-radius: 0.2rem;
-    background: #18181b;
+    background: var(--color-zinc-900);
     padding: 0.1rem 0.35rem;
     font-size: 0.65rem;
     line-height: 1.2;
-    color: #a1a1aa;
+    color: var(--color-zinc-400);
   }
 
   @media (min-width: 640px) {

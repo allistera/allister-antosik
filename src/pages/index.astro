@@ -21,59 +21,55 @@ const latestPosts = (await getPublishedPosts())
 >
   <Header />
 
-  <main id="main-content" class="py-12 flex-1 flex flex-col gap-12 w-full" data-pagefind-body>
-    <!-- Hero / Role Section -->
-    <section class="flex flex-col gap-4">
+  <main id="main-content" class="py-12 flex-1 flex flex-col w-full" data-pagefind-body>
+    <section class="flex flex-col gap-4 pb-16">
       <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-emerald-400 text-balance">
         Lead SRE & AIOps Engineer
       </h1>
-      <p class="text-lg text-zinc-400 max-w-3xl leading-relaxed text-pretty">
-        Leveraging automation, machine learning, and high-performance system engineering to build resilient, self-healing platforms.
+      <p class="text-lg text-zinc-400 max-w-[60ch] leading-relaxed text-pretty">
+        I build and run platforms that recover on their own, using automation and machine learning to find and fix failures before people have to.
       </p>
       <p class="text-sm text-zinc-400 font-mono">// Based in Edinburgh, Scotland</p>
       <div class="flex flex-wrap gap-3 pt-1">
         <a
           href="mailto:hey@allisterantosik.com"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded bg-emerald-500 text-zinc-950 font-mono text-sm font-bold hover:bg-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          class="inline-flex min-h-11 items-center gap-2 px-4 rounded bg-emerald-500 text-zinc-950 font-mono text-sm font-bold hover:bg-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
-          Get in touch
+          Email me
         </a>
         <a
           href="/blog/"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded border border-zinc-700 text-zinc-300 font-mono text-sm hover:border-emerald-500 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          class="inline-flex min-h-11 items-center gap-2 px-4 rounded border border-zinc-700 text-zinc-300 font-mono text-sm hover:border-emerald-500 hover:text-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
           Read the blog
         </a>
       </div>
     </section>
 
-    <!-- Professional Background Section -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-zinc-800 pt-8">
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-zinc-800 pt-10 pb-16">
       <div>
         <h2 class="text-2xl font-bold text-zinc-200 mb-4 text-balance">&gt;_ Background</h2>
         <p class="text-zinc-400 leading-relaxed mb-4">
-          With extensive experience as a <strong class="text-emerald-300">senior developer</strong> and <strong class="text-emerald-300">DevOps engineer</strong>, I bridge the gap between application design and infrastructure reliability.
+          I came to SRE by way of <strong class="text-emerald-300">senior developer</strong> and <strong class="text-emerald-300">DevOps engineer</strong> roles, so I work on both application design and infrastructure reliability.
         </p>
         <p class="text-zinc-400 leading-relaxed">
           I design scalable CI/CD pipelines, orchestrate Kubernetes clusters, and implement advanced observability stacks using Prometheus, Grafana, and custom AIOps anomaly detection models.
         </p>
       </div>
 
-      <!-- Design Philosophy Section -->
       <div>
         <h2 class="text-2xl font-bold text-zinc-200 mb-4 text-balance">&gt;_ Design Philosophy</h2>
         <p class="text-zinc-400 leading-relaxed mb-4">
           My approach is rooted in <strong class="text-emerald-300">simplicity</strong>. I strictly adhere to the <strong class="text-emerald-300">KISS (Keep It Simple, Stupid)</strong> principle when designing both software and infrastructure architecture.
         </p>
         <p class="text-zinc-400 leading-relaxed">
-          Complex architectures fail in complex ways. By keeping components decoupled, predictable, and fully automated, we ensure rapid recovery, minimal cognitive load, and maximum system availability.
+          Complex architectures fail in complex ways. Keeping components decoupled and automated makes failures easier to understand and quicker to recover from.
         </p>
       </div>
     </section>
 
-    <!-- Latest articles -->
     {latestPosts.length > 0 && (
-      <section class="border-t border-zinc-800 pt-8 flex flex-col gap-6">
+      <section class="border-t border-zinc-800 pt-10 pb-16 flex flex-col gap-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold text-zinc-200 text-balance">&gt;_ Latest Writing</h2>
@@ -81,7 +77,7 @@ const latestPosts = (await getPublishedPosts())
           </div>
           <a
             href="/blog/"
-            class="text-sm font-mono text-emerald-400 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded p-1 self-start sm:self-auto"
+            class="text-sm font-mono text-emerald-400 hover:text-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 inline-flex min-h-11 items-center rounded px-1 self-start sm:self-auto"
           >
             View all posts →
           </a>
@@ -89,7 +85,7 @@ const latestPosts = (await getPublishedPosts())
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
           {latestPosts.map((post) => (
-            <article class="p-6 rounded bg-zinc-900 border border-zinc-800 flex flex-col justify-between gap-4 hover:border-emerald-500 transition-colors">
+            <article class="relative p-6 rounded bg-zinc-900 border border-zinc-800 flex flex-col justify-between gap-4 hover:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500 transition-colors">
               <div class="flex flex-col gap-2">
                 <div class="flex justify-between items-center gap-2 text-xs text-zinc-400 font-mono">
                   <span>
@@ -101,7 +97,7 @@ const latestPosts = (await getPublishedPosts())
                   </span>
                   <span>{post.readingTime}</span>
                 </div>
-                <a href={`/blog/${post.id}/`} class="group">
+                <a href={`/blog/${post.id}/`} class="group after:absolute after:inset-0 focus-visible:outline-none">
                   <h3 class="text-lg font-bold text-zinc-100 font-mono tracking-wide group-hover:text-emerald-400 transition-colors text-balance">
                     {post.data.title}
                   </h3>
@@ -125,24 +121,20 @@ const latestPosts = (await getPublishedPosts())
       </section>
     )}
 
-    <!-- Interactive Project Showcase Section -->
-    <section class="border-t border-zinc-800 pt-8 flex flex-col gap-6">
+    <section class="border-t border-zinc-800 pt-10 pb-10 flex flex-col gap-6">
       <h2 class="text-2xl font-bold text-zinc-200 text-balance">&gt;_ System Showcase</h2>
       <Carousel />
     </section>
 
-
-    <!-- Open source projects -->
-    <section class="border-t border-zinc-800 pt-8 flex flex-col gap-6">
+    <section class="pb-20 flex flex-col gap-4">
       <h2 class="text-2xl font-bold text-zinc-200 text-balance">&gt;_ Open Source Projects</h2>
-      <div id="projects-list" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+      <div id="projects-list" class="flex w-full flex-col divide-y divide-zinc-800 border-y border-zinc-800">
         <ProjectCards />
       </div>
     </section>
 
-    <!-- Contact / hire CTA -->
     <section
-      class="border-t border-zinc-800 pt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+      class="border-t border-zinc-800 pt-12 pb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
       data-pagefind-ignore
     >
       <div class="flex flex-col gap-2 max-w-xl">

@@ -25,7 +25,7 @@ npm run preview
 An email from `me@allisterantosik.com` to `blog@allisterantosik.com` becomes a post. The subject is the title and the body, converted to Markdown, is the content. The post is committed to `main` as `src/content/blog/<title-as-slug>.md`, and Vercel deploys it like any other commit.
 
 - The description is the opening paragraph and the date is the time the email arrived.
-- Posts arrive without tags. Add them by editing the file.
+- Posts arrive without tags. Add up to two by editing the file; the build rejects more.
 - A title that is already taken is not overwritten, and nothing is published.
 - Attachments and images embedded in the email are not published. Images linked by URL are kept.
 

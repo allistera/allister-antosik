@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<title id="title">From training data to inference</title><desc id="desc">Training data is prepared and combined with a base model in a Kubernetes training job. The job writes checkpoints and sends its output through evaluation, a model registry and an inference service.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#71717a"/></marker></defs>
+<rect width="800" height="1000" rx="16" fill="#09090b"/>
+<text x="400" y="48" text-anchor="middle" fill="#e4e4e7" font-size="25">From training data to inference</text>
+<rect x="240" y="120" width="400" height="80" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="440" y="157" text-anchor="middle" fill="#34d399" font-size="20">Training data</text>
+<text x="440" y="183" text-anchor="middle" fill="#a1a1aa" font-size="16">Version the dataset</text>
+<rect x="240" y="240" width="400" height="80" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="440" y="287" text-anchor="middle" fill="#34d399" font-size="20">Prepare and validate</text>
+<rect x="240" y="360" width="400" height="80" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="440" y="397" text-anchor="middle" fill="#34d399" font-size="20">Kubernetes training job</text>
+<text x="440" y="423" text-anchor="middle" fill="#a1a1aa" font-size="16">Run the training framework</text>
+<rect x="240" y="600" width="400" height="80" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="440" y="637" text-anchor="middle" fill="#34d399" font-size="20">Model evaluation</text>
+<text x="440" y="663" text-anchor="middle" fill="#a1a1aa" font-size="16">Check held-out examples</text>
+<rect x="240" y="740" width="400" height="80" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="440" y="777" text-anchor="middle" fill="#34d399" font-size="20">Model registry</text>
+<text x="440" y="803" text-anchor="middle" fill="#a1a1aa" font-size="16">Version an approved model</text>
+<rect x="240" y="880" width="400" height="80" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="440" y="917" text-anchor="middle" fill="#34d399" font-size="20">Inference service</text>
+<text x="440" y="943" text-anchor="middle" fill="#a1a1aa" font-size="16">Serve predictions</text>
+<rect x="24" y="360" width="168" height="80" rx="10" fill="#18181b" stroke="#60a5fa"/>
+<text x="108" y="407" text-anchor="middle" fill="#60a5fa" font-size="20">Base model</text>
+<rect x="40" y="490" width="300" height="70" rx="10" fill="#18181b" stroke="#60a5fa"/>
+<text x="190" y="532" text-anchor="middle" fill="#60a5fa" font-size="20">Training checkpoints</text>
+<path d="M440 200 V240" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M440 320 V360" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M440 440 V600" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M440 680 V740" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M440 820 V880" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M192 400 H240" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M360 440 V470 H190 V490" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="640" viewBox="0 0 800 640" role="img" aria-labelledby="title desc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<title id="title">Distributed training across nodes</title><desc id="desc">A distributed training job coordinates three worker pods. Each worker uses GPUs on its own node. Bidirectional links between the workers represent their training communications, not traffic through the Kubernetes controller.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#71717a"/></marker></defs>
+<rect width="800" height="640" rx="16" fill="#09090b"/>
+<text x="400" y="48" text-anchor="middle" fill="#e4e4e7" font-size="25">Distributed training across nodes</text>
+<text x="400" y="82" text-anchor="middle" fill="#a1a1aa" font-size="17">Kubernetes arranges the workers; the framework coordinates learning</text>
+<rect x="180" y="116" width="440" height="80" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="400" y="163" text-anchor="middle" fill="#34d399" font-size="20">Distributed training job</text>
+<rect x="24" y="280" width="224" height="72" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="136" y="323" text-anchor="middle" fill="#34d399" font-size="20">Worker pod A</text>
+<rect x="24" y="490" width="224" height="80" rx="10" fill="#18181b" stroke="#60a5fa"/>
+<text x="136" y="537" text-anchor="middle" fill="#60a5fa" font-size="20">GPUs on node A</text>
+<path d="M136 352 V490" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="288" y="280" width="224" height="72" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="400" y="323" text-anchor="middle" fill="#34d399" font-size="20">Worker pod B</text>
+<rect x="288" y="490" width="224" height="80" rx="10" fill="#18181b" stroke="#60a5fa"/>
+<text x="400" y="537" text-anchor="middle" fill="#60a5fa" font-size="20">GPUs on node B</text>
+<path d="M400 352 V490" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="552" y="280" width="224" height="72" rx="10" fill="#18181b" stroke="#34d399"/>
+<text x="664" y="323" text-anchor="middle" fill="#34d399" font-size="20">Worker pod C</text>
+<rect x="552" y="490" width="224" height="80" rx="10" fill="#18181b" stroke="#60a5fa"/>
+<text x="664" y="537" text-anchor="middle" fill="#60a5fa" font-size="20">GPUs on node C</text>
+<path d="M664 352 V490" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M280 196 V234 H136 V280" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M400 196 V280" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M520 196 V234 H664 V280" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M248 316 H288" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M512 316 H552" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M24 316 H10 V420 H790 V316 H776" fill="none" stroke="#71717a" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="234" y="399" width="332" height="40" rx="6" fill="#09090b"/>
+<text x="400" y="425" text-anchor="middle" fill="#a1a1aa" font-size="17">Worker-to-worker communication</text>
+<text x="400" y="611" text-anchor="middle" fill="#a1a1aa" font-size="17">A slow or failed worker can hold up the group</text>
+</svg>

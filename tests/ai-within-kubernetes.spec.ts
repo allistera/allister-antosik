@@ -3,23 +3,23 @@ import { test, expect } from '@playwright/test';
 const route = '/blog/ai-within-kubernetes/';
 const canonical = `https://allisterantosik.com${route}`;
 
-test.describe('AI Within Kubernetes article', () => {
+test.describe('AI Training in Kubernetes article', () => {
   test('TC-AIK-01: The new article appears in the blog and latest writing', async ({ page }) => {
     await page.goto('/blog/');
     const card = page.locator('#blog-posts-list .blog-post-card').first();
-    await expect(card.locator('h2')).toHaveText('AI Within Kubernetes');
+    await expect(card.locator('h2')).toHaveText('AI Training in Kubernetes');
     await expect(card.locator('a')).toHaveAttribute('href', route);
     await expect(card.locator('.blog-card-tag')).toHaveText(['#Kubernetes', '#AI']);
     await expect(card.locator('.reading-time')).toContainText(/\d+ min read/);
 
     await page.goto('/');
-    await expect(page.getByRole('link', { name: 'AI Within Kubernetes', exact: true })).toHaveAttribute('href', route);
+    await expect(page.getByRole('link', { name: 'AI Training in Kubernetes', exact: true })).toHaveAttribute('href', route);
   });
 
   test('TC-AIK-02: The article renders with publication and SEO metadata', async ({ page }) => {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
-    await expect(page.locator('main h1')).toHaveText('AI Within Kubernetes');
+    await expect(page.locator('main h1')).toHaveText('AI Training in Kubernetes');
     await expect(page.locator('article h1')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
@@ -89,7 +89,7 @@ test.describe('AI Within Kubernetes article', () => {
     const urls = await page.evaluate(async () => {
       const modulePath = '/pagefind/pagefind.js';
       const pagefind = await import(modulePath);
-      const search = await pagefind.search('AI Within Kubernetes');
+      const search = await pagefind.search('AI Training in Kubernetes');
       const results = await Promise.all(search.results.map((result: { data: () => Promise<{ url: string }> }) => result.data()));
       return results.map((result: { url: string }) => result.url);
     });

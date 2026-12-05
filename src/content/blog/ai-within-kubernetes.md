@@ -1,5 +1,5 @@
 ---
-title: "AI Within Kubernetes"
+title: "AI Training in Kubernetes"
 description: "A practical SRE guide to training AI models on Kubernetes: GPU scheduling, distributed workers, checkpoints, observability, recovery and cost control."
 pubDate: 2026-12-05
 tags: ["Kubernetes", "AI"]

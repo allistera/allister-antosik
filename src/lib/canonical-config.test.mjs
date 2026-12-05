@@ -28,4 +28,12 @@ describe('canonical URL configuration', () => {
       ),
     ).toBe(true);
   });
+
+  it('deploys the static site and search index without a server adapter', () => {
+    expect(astroConfig.output).toBe('static');
+    expect(astroConfig.adapter).toBeUndefined();
+    expect(vercelConfig.framework).toBe('astro');
+    expect(vercelConfig.buildCommand).toBe('npm run build');
+    expect(vercelConfig.outputDirectory).toBe('dist');
+  });
 });

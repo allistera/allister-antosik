@@ -1,6 +1,6 @@
 # Bloggy architecture
 
-Bloggy is a statically generated Astro 7 portfolio and MDX blog. Vercel serves the generated files; there is no application server or database at runtime.
+Bloggy is a statically generated Astro 7 portfolio and MDX blog. Vercel serves `dist/` directly without a server-rendering adapter; there is no application server or database at runtime.
 
 ## Main data flows
 

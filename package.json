@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build && npm run pagefind",
-    "pagefind": "pagefind --site dist && (test -d .vercel/output/static && cp -R dist/pagefind .vercel/output/static/ || true)",
+    "pagefind": "pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint \"src/**/*.{astro,ts,mjs,js}\" --max-warnings=0",
@@ -22,7 +22,6 @@
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
-    "@astrojs/vercel": "^12.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.14",
@@ -41,8 +40,5 @@
     "pagefind": "^1.6.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  },
-  "overrides": {
-    "path-to-regexp": "6.3.0"
   }
 }

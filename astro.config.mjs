@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { codeBlockChrome } from './src/lib/code-blocks.mjs';
 import { getBlogLastmod } from './src/lib/blog-lastmod.mjs';
@@ -12,7 +11,7 @@ const blogLastmod = getBlogLastmod(new URL('./src/content/blog/', import.meta.ur
 export default defineConfig({
   site: 'https://allisterantosik.com',
   trailingSlash: 'always',
-  adapter: vercel(),
+  output: 'static',
   // Explicit Shiki syntax highlighting for Markdown + MDX (not Prism)
   markdown: {
     syntaxHighlight: 'shiki',

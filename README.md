@@ -33,10 +33,10 @@ The conversion runs in the `blog-email-publish` Cloudflare Worker, which lives i
 
 ## Deploy (Vercel)
 
-This project uses [`@astrojs/vercel`](https://docs.astro.build/en/guides/integrations-guide/vercel/).
+This project uses [Vercel’s static Astro deployment](https://docs.astro.build/en/guides/deploy/vercel/). No server-rendering adapter is needed: every route is generated at build time. `vercel.json` explicitly runs `npm run build` and serves `dist/`, including the Pagefind index.
 
 1. Import the GitHub repo at [vercel.com/new](https://vercel.com/new)
-2. Deploy with defaults (`npm run build`; adapter writes `.vercel/output`)
+2. Deploy using the checked-in settings (`npm run build`; output directory `dist`)
 3. Attach `allisterantosik.com` under Project → Settings → Domains
 
 Or from the CLI:

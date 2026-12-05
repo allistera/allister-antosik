@@ -9,7 +9,7 @@ draft: false
 import BlogImage from '@/components/BlogImage.astro';
 import diagram from '@/assets/blog/mcpm-skillfish-agents-architecture.webp';
 
-This follows on from my [adventures](/blog/self-hosted-ai-developer-stack) in trying to centralise my AI stack, making it easier to jump between Claude, Chat-GPT or Cursor.
+This follows on from my [adventures](/blog/self-hosted-ai-developer-stack) in trying to centralise my AI stack, making it easier to jump between Claude, ChatGPT or Cursor.
 
 I use more than one AI coding agent. Codex and Claude Code are the main ones, but Cursor, Gemini and others also pass through my setup. That flexibility is useful—until every client becomes its own configuration island.
 
@@ -24,9 +24,9 @@ Together they allowed me to finish my toolkit:
 <BlogImage src={diagram} alt="Claude Code, Codex, and VS Code all connect through MCPM for MCP servers, Skillfish for Skills, and a symlinked AGENTS.md/CLAUDE.md" />
 
 * **Mem0** as the brain.
-* **MCPM** to manage MCP integrations
-* **Skillfish** to share Skills between agents
-* **Symlink** the icing on the cake. Allowing me to maintain my AGENTS.md/CLAUDE.md from one place.
+* **MCPM** to manage MCP integrations.
+* **Skillfish** to share Skills between agents.
+* **Symlinks** are the icing on the cake, allowing me to maintain my AGENTS.md/CLAUDE.md from one place.
 
 ## The problem was configuration drift, not installation
 

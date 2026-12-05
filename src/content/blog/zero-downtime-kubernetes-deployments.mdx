@@ -63,7 +63,7 @@ spec:
               memory: 256Mi
 ```
 
-Setting `maxUnavailable: 0` guarantees that the service always has the full replica count available. The trade-off is that the rollout takes slightly longer because a new Pod must become ready before an old one is terminated.
+Setting `maxUnavailable: 0` prevents the Deployment controller from deliberately reducing availability below the desired replica count during a rolling update. It does not prevent outages caused by node failures or unhealthy applications. The trade-off is that the rollout takes slightly longer because a new Pod must become ready before an old one is terminated.
 
 ## Why Readiness Probes Are Non-Negotiable
 
@@ -75,13 +75,13 @@ A minimal HTTP readiness probe looks like this in practice:
 readinessProbe:
   httpGet:
     path: /healthz
-  port: 8080
+    port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5
   failureThreshold: 3
 ```
 
-Your `/healthz` endpoint should return a non-2xx status code if the application is not ready to serve traffic (for example, while a database migration is still running).
+HTTP probes treat status codes from 200 through 399 as success. Return a failure code such as `503 Service Unavailable` when the application is not ready to serve traffic (for example, while a database migration is still running). A redirect is not a reliable way to signal that the service is unavailable.
 
 ## Triggering and Watching a Rollout
 
@@ -105,7 +105,7 @@ If something looks wrong, roll back immediately:
 kubectl rollout undo deployment/my-api -n production
 ```
 
-Kubernetes keeps the previous ReplicaSet around (controlled by `revisionHistoryLimit`), so the rollback is instant — no image pull required.
+Kubernetes retains previous ReplicaSet definitions according to `revisionHistoryLimit`, which makes it possible to restore an earlier pod template. Rollback still needs pods to start and become ready. Nodes may need to pull the old image if it is not cached or the image pull policy requires it, so rollback is not guaranteed to be instant.
 
 ## Pod Disruption Budgets
 
@@ -124,7 +124,7 @@ spec:
       app: my-api
 ```
 
-This ensures at least 3 out of 4 replicas are always available, even if a node is taken offline for maintenance.
+For voluntary disruptions that use the eviction API, such as a normal node drain, this budget blocks evictions that would leave fewer than three healthy replicas. It cannot prevent involuntary disruptions such as node crashes.
 
 ## Graceful Shutdown
 
@@ -160,7 +160,7 @@ spec:
 
 Achieving zero-downtime deployments with Kubernetes requires four things working together:
 
-1. **Rolling update strategy** — `maxUnavailable: 0` with `maxSurge: 1` keeps the full replica count available at all times
+1. **Rolling update strategy** — `maxUnavailable: 0` with `maxSurge: 1` preserves the desired availability during the rolling update
 2. **Readiness probes** — prevent traffic from reaching Pods that are not yet ready
 3. **Pod Disruption Budgets** — protect against simultaneous evictions during cluster operations
 4. **Graceful shutdown** — drain in-flight requests before the process exits

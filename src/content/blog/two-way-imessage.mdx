@@ -49,16 +49,19 @@ rest_command:
     headers:
       sb-api-key-id: !secret sendblue_api_key_id
       sb-api-secret-key: !secret sendblue_api_secret_key
-    payload: >
-      {
-        "number": "+{{ number | string | replace('+', '') }}",
-        "from_number": "{{ from_number }}",
-        "content": "{{ content }}"
-        {% if media_url is defined and media_url %},"media_url": "{{ media_url }}"{% endif %}
-      }
+    payload: >-
+      {% set body = {
+        "number": "+" ~ (number | string | replace('+', '')),
+        "from_number": from_number,
+        "content": content
+      } %}
+      {% if media_url is defined and media_url %}
+        {% set body = dict(body, media_url=media_url) %}
+      {% endif %}
+      {{ body | to_json }}
 ```
 
-The `number` line is deliberately defensive: `+{{ number | string | replace('+', '') }}` accepts an integer or a string, with or without a leading plus, and always emits valid E.164. This matters because Home Assistant's template engine converts rendered results that parse as Python literals into native types, and `+447700900123` is a valid numeric literal — so a phone number passed through automation or script variables arrives here as the integer `447700900123` with the plus stripped. Normalising inside the payload is the one place immune to that coercion, because the number is embedded in a larger JSON string that cannot be literal-parsed. See Troubleshooting for the full story.
+The `number` expression is deliberately defensive: `"+" ~ (number | string | replace('+', ''))` accepts an integer or a string, with or without a leading plus, and preserves the leading `+` for an otherwise valid E.164 number. It does not validate the country code, length or remaining characters. This matters because Home Assistant's template engine converts rendered results that parse as Python literals into native types, and `+447700900123` is a valid numeric literal — so a phone number passed through automation or script variables arrives here as the integer `447700900123` with the plus stripped. Normalising inside the payload preserves that prefix in the serialized JSON body. The final `to_json` filter also escapes quotes, backslashes and newlines in messages and URLs; interpolating those values directly into a quoted JSON string would produce malformed requests. See Troubleshooting for the full story.
 
 `rest_command` is file-based YAML: changes only take effect after Developer Tools → YAML → reload REST commands (or a restart). An edited-but-not-reloaded payload is a classic silent failure.
 
@@ -213,7 +216,7 @@ Every entry below is a failure mode actually hit while building this.
 | Config won't reload: "while scanning a quoted scalar ... unexpected end of stream" | Stray quote character from copy/paste at the end of a YAML file | Delete it; run Developer Tools → YAML → Check configuration before restarting |
 | Script "runs" but nothing sends, no errors | Placeholder `from_number`; or sandbox recipient never completed contact verification; or script invoked without data | Use a real line from your account; complete the text-in handshake; call via Developer Tools → Actions with fields filled |
 | Webhook fires but conditions always fail | Allowlist still contains a placeholder number; token missing from the dashboard URL; sender identity isn't your number (iMessage can send from an Apple ID email) | Check the trace's per-clause results; open Changed Variables on the condition step to see raw `trigger.json` and `trigger.query` |
-| Assist answers but no reply arrives; traces all "finished" | The `+` was stripped: HA native type coercion turns a rendered `+44...` into an integer. Compounded by invisible characters (a zero-width space, U+200B) pasted into the script | Normalise in the rest_command payload (`"+{{ number | string | replace('+', '') }}"`); inspect templates for invisible characters after any web copy/paste |
+| Assist answers but no reply arrives; traces all "finished" | The `+` was stripped: HA native type coercion turns a rendered `+44...` into an integer. Compounded by invisible characters (a zero-width space, U+200B) pasted into the script | Normalise the number in the rest_command payload before serializing the body with `to_json`; inspect templates for invisible characters after any web copy/paste |
 | Payload fix "doesn't work" | `rest_command` edits require a reload | Developer Tools → YAML → reload REST commands, or restart |
 | Reply leg fails with no visible error | Payload rendering happens inside `rest_command` and never appears in traces | Settings → System → Logs immediately after a send; rest_command logs non-2xx responses with status codes |
 

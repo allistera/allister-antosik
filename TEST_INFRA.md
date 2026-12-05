@@ -30,6 +30,7 @@ npm run test:e2e:report
 - `carousel.spec.ts`: progressive enhancement, controls, touch targets, image fallback, modal focus, and lazy-module failure recovery.
 - `blog.spec.ts`: published content, filtering, article rendering, metadata, mobile table overflow, and 404 behaviour.
 - `performance.spec.ts`: lazy loading boundaries, search retry behaviour, responsive images, static projects, build-time code blocks, and monitoring exclusion.
-- `combinations.spec.ts` and `scenarios.spec.ts`: cross-feature and real-world interaction paths.
+- `ai-within-kubernetes.spec.ts`: article publication, metadata, contents, diagrams, mobile layout, RSS, sitemap, and search.
+- `blog-layout.spec.ts`: text and image alignment with the contents column on mobile and desktop.
 
 Network failures are isolated with Playwright routing. Tests use the repository's generated content and assets unless the failure itself requires a mocked response.

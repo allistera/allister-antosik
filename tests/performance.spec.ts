@@ -162,6 +162,8 @@ test.describe('Performance loading boundaries', () => {
     await expect(image).toHaveAttribute('loading', 'lazy');
     await expect(image).toHaveAttribute('fetchpriority', 'low');
     await expect(image).toHaveAttribute('src', '/screenshots/cookie-web-640.webp');
+    await expect(image).toHaveAttribute('width', '640');
+    await expect(image).toHaveAttribute('height', '331');
     await expect(image).toHaveAttribute('srcset', /cookie-web-960\.webp 960w/);
     await expect(image).toHaveAttribute('srcset', /cookie-web-1200\.webp 1200w/);
   });

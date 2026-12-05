@@ -129,4 +129,18 @@ test.describe('Screenshot carousel', () => {
     await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Mobile Home Dashboard');
     expect(attempts).toBe(2);
   });
+
+  test('TC-F3-08: Cookie opens the updated full-resolution screenshot', async ({ page }) => {
+    await page.goto('/');
+    const carousel = await initialiseCarousel(page);
+    await carousel.locator('.carousel-slide.active .carousel-image-btn').click();
+    await expect(page.locator('#carousel-lightbox')).toBeVisible();
+    const image = page.locator('#carousel-lightbox-image');
+    await expect(image).toHaveAttribute('src', '/screenshots/cookie-web.webp');
+    await expect(image).toHaveAttribute('alt', 'Cookie screenshot 1');
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => ({
+      width: element.naturalWidth,
+      height: element.naturalHeight,
+    }))).toEqual({ width: 3350, height: 1732 });
+  });
 });

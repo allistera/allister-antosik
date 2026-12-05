@@ -142,7 +142,7 @@ test.describe('Performance loading boundaries', () => {
         if (src?.endsWith('.webp')) {
           await expect(image).toHaveAttribute('src', /^\/_astro\//);
           await expect(image).toHaveAttribute('srcset', /400w.*640w/);
-          await expect(image).toHaveAttribute('sizes', /512px/);
+          await expect(image).toHaveAttribute('sizes', /768px/);
         }
       }
     });

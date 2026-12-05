@@ -162,10 +162,6 @@ const title = pageTitle(post.data.title);
   article h2 { font-size: 1.5rem; border-left: 3px solid var(--color-emerald-400); padding-left: 0.75rem; }
   article h3 { font-size: 1.25rem; }
   
-  /* Prose keeps a readable measure; code blocks and tables use the full column. */
-  article > :where(p, ul, ol, blockquote) {
-    max-width: 32rem;
-  }
   article p {
     margin-bottom: 1.25rem;
     text-wrap: pretty;

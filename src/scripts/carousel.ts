@@ -1,3 +1,5 @@
+import { carouselImageSizes, responsiveCarouselImage } from '../lib/carousel-images';
+
 interface CarouselItem {
   id?: string;
   title: string;
@@ -6,26 +8,12 @@ interface CarouselItem {
   link?: string;
 }
 
-type CarouselTelemetry = Pick<typeof import('@sentry/astro'), 'logger' | 'metrics'>;
-
-const responsiveImage = (image: string) => {
-  if (!image.startsWith('/screenshots/') || !image.endsWith('.webp')) {
-    return { src: image, srcset: '' };
-  }
-
-  const base = image.slice(0, -'.webp'.length);
-  return {
-    src: `${base}-640.webp`,
-    srcset: `${base}-640.webp 640w, ${base}-1200.webp 1200w`,
-  };
-};
-
 const setResponsiveSource = (imageElement: HTMLImageElement, image: string) => {
-  const responsive = responsiveImage(image);
+  const responsive = responsiveCarouselImage(image);
   imageElement.src = responsive.src;
   if (responsive.srcset) {
     imageElement.srcset = responsive.srcset;
-    imageElement.sizes = '(min-width: 1280px) 576px, (min-width: 768px) calc(50vw - 4rem), calc(100vw - 5rem)';
+    imageElement.sizes = carouselImageSizes;
   } else {
     imageElement.removeAttribute('srcset');
     imageElement.removeAttribute('sizes');
@@ -55,16 +43,6 @@ export const initCarousel = (container: HTMLElement) => {
   let lightboxOpener: HTMLElement | null = null;
 
   const getImages = (item: CarouselItem) => item.images;
-  const track = (name: string, attributes: Record<string, string | number>) => {
-    try {
-      const sentry = (window as typeof window & { Sentry?: CarouselTelemetry }).Sentry;
-      sentry?.metrics.count(name, 1, { attributes });
-      sentry?.logger.info(name, attributes);
-    } catch {
-      // Telemetry must never break carousel controls.
-    }
-  };
-
   const goToSlide = (index: number) => {
     const slides = slidesContainer.querySelectorAll<HTMLElement>('.carousel-slide');
     const dots = dotsContainer.querySelectorAll<HTMLElement>('.carousel-dot');
@@ -107,7 +85,6 @@ export const initCarousel = (container: HTMLElement) => {
     lightboxOpen = true;
     document.body.style.overflow = 'hidden';
     lightboxClose?.focus();
-    track('carousel.lightbox.open', { id: item.id || String(lightboxProjectIndex), image: lightboxImageIndex + 1 });
   };
 
   const closeLightbox = () => {
@@ -118,7 +95,6 @@ export const initCarousel = (container: HTMLElement) => {
     lightboxImage.removeAttribute('src');
     lightboxOpener?.focus();
     lightboxOpener = null;
-    track('carousel.lightbox.close', {});
   };
 
   const stepLightbox = (delta: number) => {

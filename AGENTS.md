@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This is an Astro 7 static portfolio and blog deployed to Vercel. Application code lives in `src/`: reusable UI in `src/components/`, page routes in `src/pages/`, shared layout in `src/layouts/`, global styles in `src/styles/`, and telemetry helpers in `src/lib/` and `src/scripts/`. Blog posts are MDX files in `src/content/blog/`; update carousel entries in `src/data/carousel.json`. Browser tests live in `tests/`.
+This is an Astro 7 static portfolio and blog deployed to Vercel. Application code lives in `src/`: reusable UI in `src/components/`, page routes in `src/pages/`, shared layout in `src/layouts/`, global styles in `src/styles/`, build-time helpers in `src/lib/`, and browser interactions in `src/scripts/`. Blog posts are MDX files in `src/content/blog/`; update carousel entries in `src/data/carousel.json`. Browser tests live in `tests/`.
 
 ## Build, Test, and Development Commands
 
@@ -27,4 +27,4 @@ Add or update Playwright coverage for visible behavior. Keep test files as `test
 
 ## Commit & Pull Request Guidelines
 
-Use short, imperative, sentence-case commit subjects, as in `Fix carousel 404 by using build-time JSON only`. Keep commits focused. PRs should explain the user-visible change, link the issue when applicable, list validation commands, and include screenshots for visual changes. Do not commit `.env` files or Sentry tokens; use `.env.example` and Vercel environment settings.
+Use short, imperative, sentence-case commit subjects, as in `Fix carousel 404 by using build-time JSON only`. Keep commits focused. PRs should explain the user-visible change, link the issue when applicable, list validation commands, and include screenshots for visual changes. Do not commit `.env` files or secrets; use `.env.example` and Vercel environment settings.

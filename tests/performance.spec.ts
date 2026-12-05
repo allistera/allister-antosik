@@ -79,6 +79,7 @@ test.describe('Performance loading boundaries', () => {
     await expect(image).toHaveAttribute('loading', 'lazy');
     await expect(image).toHaveAttribute('fetchpriority', 'low');
     await expect(image).toHaveAttribute('src', '/screenshots/cookie-web-640.webp');
+    await expect(image).toHaveAttribute('srcset', /cookie-web-960\.webp 960w/);
     await expect(image).toHaveAttribute('srcset', /cookie-web-1200\.webp 1200w/);
   });
 
@@ -92,7 +93,7 @@ test.describe('Performance loading boundaries', () => {
     expect(requests.some(url => url.includes('/vendor/htmx.min.js'))).toBe(false);
   });
 
-  test('TC-PERF-05: Disabled telemetry is excluded from the browser build', async ({ page }) => {
+  test('TC-PERF-05: Pages do not initialize or request Sentry', async ({ page }) => {
     const scripts: string[] = [];
     page.on('request', request => {
       if (request.resourceType() === 'script') scripts.push(request.url());
@@ -101,6 +102,66 @@ test.describe('Performance loading boundaries', () => {
     await page.goto('/', { waitUntil: 'load' });
 
     await expect(page.locator('meta[name="sentry-route-name"]')).toHaveCount(0);
-    expect(scripts.some(url => /\/_astro\/page\.[^/]+\.js$/.test(url))).toBe(false);
+    expect(scripts.some(url => /sentry|telemetry|\/_astro\/page\.[^/]+\.js$/i.test(url))).toBe(false);
+    expect(await page.evaluate(() => '__SENTRY__' in window)).toBe(false);
+  });
+
+  test('TC-PERF-06: High-density mobile screens use the intermediate carousel image', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+    try {
+      const page = await context.newPage();
+      await page.goto('/');
+      const image = page.locator('.carousel-slide.active .carousel-image');
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.currentSrc)).toContain('-960.webp');
+      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+    } finally {
+      await context.close();
+    }
+  });
+
+  for (const slug of [
+    'self-hosted-ai-developer-stack',
+    'one-place-to-rule-them-all-mcp-and-skill-centralisation',
+    'mass-uninstall-ios-apps-apple-configurator',
+    'aws-lambda-microvms-browser-for-ai-agents',
+    'coordinating-hardware-and-software-releases-at-scale',
+  ]) {
+    test(`TC-PERF-07: ${slug} images reserve space and load lazily`, async ({ page }) => {
+      await page.goto(`/blog/${slug}/`);
+      const images = page.locator('article img');
+      expect(await images.count()).toBeGreaterThan(0);
+      for (const image of await images.all()) {
+        await expect(image).toHaveAttribute('width', /^[1-9]\d*$/);
+        await expect(image).toHaveAttribute('height', /^[1-9]\d*$/);
+        await expect(image).toHaveAttribute('loading', 'lazy');
+        await expect(image).toHaveAttribute('decoding', 'async');
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+        const src = await image.getAttribute('src');
+        if (src?.endsWith('.webp')) {
+          await expect(image).toHaveAttribute('src', /^\/_astro\//);
+          await expect(image).toHaveAttribute('srcset', /400w.*640w/);
+          await expect(image).toHaveAttribute('sizes', /512px/);
+        }
+      }
+    });
+  }
+
+  test('TC-PERF-08: Code wrappers exist before JavaScript runs', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      await page.goto('/blog/zero-downtime-kubernetes-deployments/');
+      const blocks = page.locator('article pre.astro-code');
+      const count = await blocks.count();
+      expect(count).toBeGreaterThan(0);
+      await expect(page.locator('.code-block-wrap > pre.astro-code')).toHaveCount(count);
+      await expect(page.locator('.code-block-wrap > .copy-code-btn')).toHaveCount(count);
+      await expect(blocks.first()).toContainText('apiVersion: apps/v1');
+      await expect(page.locator('.copy-code-btn').first()).toBeHidden();
+    } finally {
+      await context.close();
+    }
   });
 });

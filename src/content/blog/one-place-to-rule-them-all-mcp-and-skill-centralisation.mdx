@@ -6,6 +6,9 @@ tags: ["MCP", "Skills"]
 draft: false
 ---
 
+import BlogImage from '@/components/BlogImage.astro';
+import diagram from '@/assets/blog/mcpm-skillfish-agents-architecture.webp';
+
 This follows on from my [adventures](/blog/self-hosted-ai-developer-stack) in trying to centralise my AI stack, making it easier to jump between Claude, Chat-GPT or Cursor.
 
 I use more than one AI coding agent. Codex and Claude Code are the main ones, but Cursor, Gemini and others also pass through my setup. That flexibility is useful—until every client becomes its own configuration island.
@@ -18,7 +21,7 @@ I eventually chose two small, focused tools: [MCPM](https://mcpm.sh/) for MCP se
 
 Together they allowed me to finish my toolkit:
 
-![Claude Code, Codex, and VS Code all connect through MCPM for MCP servers, Skillfish for Skills, and a symlinked AGENTS.md/CLAUDE.md](/blog/mcpm-skillfish-agents-architecture.webp)
+<BlogImage src={diagram} alt="Claude Code, Codex, and VS Code all connect through MCPM for MCP servers, Skillfish for Skills, and a symlinked AGENTS.md/CLAUDE.md" />
 
 * **Mem0** as the brain.
 * **MCPM** to manage MCP integrations

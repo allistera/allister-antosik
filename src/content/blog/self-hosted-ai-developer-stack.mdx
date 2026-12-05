@@ -6,11 +6,14 @@ tags: ["Self-Hosting", "MCP"]
 draft: false
 ---
 
+import BlogImage from '@/components/BlogImage.astro';
+import diagram from '@/assets/blog/self-hosted-ai-developer-stack-architecture.png';
+
 This guide installs a self-hosted development stack with Docker Compose: OmniRoute model routing with shared Mem0 memory for Claude Code and Codex. All the Compose and MCP bridge files live in the [ai-developer-stack repository](https://github.com/allistera/ai-developer-stack) on GitHub.
 
 The model and memory paths are deliberately separate. OmniRoute handles model traffic, provider credentials, routing, and fallback. Mem0 stores durable cross-session context. A small MCP bridge exposes self-hosted Mem0 operations to Claude Code and Codex.
 
-![OmniRoute handles model traffic from Claude Code and Codex to AI providers, while Mem0 stores durable cross-session context in PostgreSQL with pgvector](/blog/self-hosted-ai-developer-stack-architecture.png)
+<BlogImage src={diagram} alt="OmniRoute handles model traffic from Claude Code and Codex to AI providers, while Mem0 stores durable cross-session context in PostgreSQL with pgvector" />
 
 The stack also includes Bifrost as an optional Compose profile. Do not enable it for the initial installation. Add it later only when you need its higher-throughput data plane, caching, governance, or observability.
 

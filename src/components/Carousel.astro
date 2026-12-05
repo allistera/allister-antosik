@@ -1,17 +1,6 @@
 ---
 import staticData from '../data/carousel.json';
-
-const responsiveImage = (image: string) => {
-  if (!image.startsWith('/screenshots/') || !image.endsWith('.webp')) {
-    return { src: image, srcset: undefined };
-  }
-
-  const base = image.slice(0, -'.webp'.length);
-  return {
-    src: `${base}-640.webp`,
-    srcset: `${base}-640.webp 640w, ${base}-1200.webp 1200w`,
-  };
-};
+import { carouselImageSizes, responsiveCarouselImage } from '../lib/carousel-images';
 
 const imageDimensions = (image: string) => image.includes('mobile-dashboard')
   ? { width: 640, height: 1391 }
@@ -39,7 +28,7 @@ const placeholder = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/
     <div id="carousel-slides" class="w-full">
       {staticData.map((item, index) => {
         const image = item.images[0] || '';
-        const displayImage = responsiveImage(image);
+        const displayImage = responsiveCarouselImage(image);
         const dimensions = imageDimensions(image);
         const hasMultipleImages = item.images.length > 1;
 
@@ -57,7 +46,7 @@ const placeholder = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/
                   class="carousel-image max-h-56 w-full rounded object-cover transition group-hover:opacity-90"
                   src={displayImage.src}
                   srcset={displayImage.srcset}
-                  sizes="(min-width: 1280px) 576px, (min-width: 768px) calc(50vw - 4rem), calc(100vw - 5rem)"
+                  sizes={carouselImageSizes}
                   alt={`${item.title} screenshot 1`}
                   width={dimensions.width}
                   height={dimensions.height}

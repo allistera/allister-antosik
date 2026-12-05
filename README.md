@@ -46,24 +46,19 @@ npx vercel
 npx vercel --prod
 ```
 
-## Sentry
+## Article images and code blocks
 
-Error monitoring via [`@sentry/astro`](https://docs.sentry.io/platforms/javascript/guides/astro/).
-
-1. Create a Sentry project (platform: **Astro** / JavaScript) named `bloggy`
-2. Copy `.env.example` → `.env` and set:
-   - `PUBLIC_SENTRY_DSN` / `SENTRY_DSN` — project DSN
-   - `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT=bloggy` — source map upload
-3. On Vercel, add the same env vars for Production (and Preview if desired)
-
-Config files: `sentry.client.config.ts`, `sentry.server.config.ts`, and the conditional `sentry()` integration in `astro.config.mjs`. When `PUBLIC_SENTRY_DSN` is empty, Sentry and the application telemetry entry point are excluded from the browser build.
-
-**Logs & metrics** are opt-in by usage (Sentry 11 removed `enableLogs` / `enableMetrics`); `dataCollection` is set to the restrictive v10 defaults so no user IPs, cookies, headers, bodies, or query strings are collected:
-
-- Console calls are forwarded via `consoleLoggingIntegration`
-- Page views and carousel navigation emit `Sentry.logger` + `Sentry.metrics`
-- Node runtime metrics on the server (`nodeRuntimeMetricsIntegration`)
-- App helpers live in `src/lib/telemetry.ts`
+- Import raster images from `src/assets/blog/` and render them with
+  `BlogImage.astro` in MDX. It generates responsive WebP variants, reserves the
+  image's aspect ratio, and lazy-loads by default. Set `loading="eager"` only for
+  an image actually visible above the fold. The older public diagram URLs remain
+  available for existing links.
+- Keep SVG diagrams as vectors with explicit `width`/`height`, `loading="lazy"`,
+  and `decoding="async"`.
+- Shiki generates code wrappers and copy buttons at build time. One delegated
+  browser handler performs clipboard writes; no code blocks are reparented on load.
+- Carousel thumbnails offer 640px, 960px, and 1200px variants; the lightbox keeps
+  the full-size original. Shared source-set logic lives in `src/lib/carousel-images.ts`.
 
 ## Quality checks
 

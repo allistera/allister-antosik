@@ -12,7 +12,7 @@ Once an agent can open a URL chosen by a model, it is running untrusted code fro
 
 So I give the agent a browser it is allowed to break. Each session gets its own [AWS Lambda MicroVM](https://docs.aws.amazon.com/lambda/latest/dg/lambda-microvms-guide.html): a Firecracker virtual machine with its own kernel, disk and network. Inside it, headless Chromium runs behind the [Playwright MCP server](https://github.com/microsoft/playwright-mcp). Claude Code connects over HTTPS with a short-lived token, the MicroVM suspends when the agent goes quiet, and I terminate it when the job is done.
 
-![An agent connects through the MicroVM HTTPS endpoint with a JWE token to a Lambda MicroVM running a hook supervisor, Playwright MCP and Chromium, while a small control plane runs, tokens and terminates MicroVMs](/blog/aws-lambda-microvms-agent-browser.svg)
+<p><img src="/blog/aws-lambda-microvms-agent-browser.svg" alt="An agent connects through the MicroVM HTTPS endpoint with a JWE token to a Lambda MicroVM running a hook supervisor, Playwright MCP and Chromium, while a small control plane runs, tokens and terminates MicroVMs" width="960" height="560" loading="lazy" decoding="async" /></p>
 
 ## 1. Why a MicroVM
 

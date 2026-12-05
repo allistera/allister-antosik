@@ -1,18 +1,12 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
-import sentry from '@sentry/astro';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
-import { loadEnv } from 'vite';
+import { codeBlockChrome } from './src/lib/code-blocks.mjs';
 import { getBlogLastmod } from './src/lib/blog-lastmod.mjs';
 
 const blogLastmod = getBlogLastmod(new URL('./src/content/blog/', import.meta.url));
-const env = {
-  ...loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), ''),
-  ...process.env,
-};
-const sentryEnabled = Boolean(env.PUBLIC_SENTRY_DSN);
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,6 +19,7 @@ export default defineConfig({
     shikiConfig: {
       // Dark theme aligned with zinc/emerald site chrome
       theme: 'github-dark-dimmed',
+      transformers: [codeBlockChrome],
       wrap: true,
       // Use Shiki defaults (full bundle) — explicit lang list breaks MDX blocks
       // like ```env which Shiki doesn't have. Keep env as plaintext alias.
@@ -37,18 +32,6 @@ export default defineConfig({
       // Inherit markdown.shikiConfig from the root markdown config
       syntaxHighlight: 'shiki',
     }),
-    ...(sentryEnabled
-      ? [sentry({
-        // Runtime SDK options live in the sentry.*.config.ts files.
-        org: env.SENTRY_ORG,
-        project: env.SENTRY_PROJECT || 'bloggy',
-        authToken: env.SENTRY_AUTH_TOKEN,
-        sourcemaps: {
-          disable: !env.SENTRY_AUTH_TOKEN,
-        },
-        telemetry: false,
-      })]
-      : []),
     sitemap({
       serialize(item) {
         const lastmod = blogLastmod.get(new URL(item.url).pathname);

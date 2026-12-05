@@ -6,6 +6,9 @@ tags: ["iOS", "Apple"]
 draft: false
 ---
 
+import BlogImage from '@/components/BlogImage.astro';
+import diagram from '@/assets/blog/apple-configurator-apps.png';
+
 If you are like me and have had your iPhone for a number of years, and downloaded many apps to open once and forget about. And if you've ever tried to clear out a cluttered iPhone or iPad by removing apps one by one — tap the icon, hold, tap "Remove App", tap "Delete App", confirm — you'll know how tedious it gets. 
 
 Repeat that process 20 or 30 times and you've burned through a chunk of your afternoon. Apple Configurator 2, a free Mac app from Apple, offers a far more efficient approach: select all the apps you want gone and remove them in one shot.
@@ -43,7 +46,7 @@ Once your device is connected:
 5. Right-click the selection and choose **Remove**
 6. Confirm the removal
 
-<img width="825" height="549" alt="image" src="https://github.com/user-attachments/assets/821fe5e1-57a6-4450-b638-7663d5f89adc" />
+<BlogImage src={diagram} alt="Apple Configurator showing installed apps for bulk removal" />
 
 Configurator pushes the uninstall commands to the device and all selected apps disappear simultaneously. What would have taken 10 minutes of tapping now takes about 10 seconds.
 

@@ -51,9 +51,6 @@ jobs:
       - run: npm ci
       - name: Production build (Astro + Pagefind)
         run: npm run build
-        env:
-          # Skip Sentry source-map upload in CI; production still uses Vercel secrets
-          SENTRY_AUTH_TOKEN: ''
       - name: Verify RSS feed emitted
         run: test -f dist/rss.xml && head -c 200 dist/rss.xml
       - name: Verify Pagefind index

@@ -300,4 +300,41 @@ test.describe('Feature 4: Astro Markdown Blog (R4) - Tier 1 & Tier 2', () => {
     await expect(page).toHaveURL(new RegExp(`${href}$`));
   });
 
+
+  test('TC-F4-18: Copy buttons copy only code and reset after success', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (text: string) => { document.documentElement.dataset.copiedCode = text; } },
+      });
+    });
+    await page.goto('/blog/zero-downtime-kubernetes-deployments/');
+    const block = page.locator('.code-block-wrap').first();
+    const expected = await block.locator('code').textContent();
+    const button = block.getByRole('button', { name: 'Copy code' });
+    await button.click();
+    await expect(button).toHaveText('Copied');
+    await expect(button).toBeDisabled();
+    expect(await page.locator('html').getAttribute('data-copied-code')).toBe(expected);
+    await expect(button).toHaveText('Copy');
+    await expect(button).toBeEnabled();
+  });
+
+  test('TC-F4-19: Copy failures recover without an unhandled error', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async () => { throw new Error('Clipboard denied'); } },
+      });
+    });
+    await page.goto('/blog/zero-downtime-kubernetes-deployments/');
+    const button = page.getByRole('button', { name: 'Copy code' }).first();
+    await button.click();
+    await expect(button).toHaveText('Failed');
+    await expect(button).toHaveText('Copy');
+    await expect(button).toBeEnabled();
+    expect(errors).toEqual([]);
+  });
 });

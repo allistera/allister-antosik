@@ -29,7 +29,7 @@ npm run test:e2e:report
 - `projects.spec.ts`: static project cards, no-JavaScript rendering, links, and absence of runtime project requests.
 - `carousel.spec.ts`: progressive enhancement, controls, touch targets, image fallback, modal focus, and lazy-module failure recovery.
 - `blog.spec.ts`: published content, filtering, article rendering, metadata, mobile table overflow, and 404 behaviour.
-- `performance.spec.ts`: lazy loading boundaries, search retry behaviour, responsive images, static projects, and telemetry exclusion.
+- `performance.spec.ts`: lazy loading boundaries, search retry behaviour, responsive images, static projects, build-time code blocks, and monitoring exclusion.
 - `combinations.spec.ts` and `scenarios.spec.ts`: cross-feature and real-world interaction paths.
 
 Network failures are isolated with Playwright routing. Tests use the repository's generated content and assets unless the failure itself requires a mocked response.

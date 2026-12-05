@@ -39,14 +39,15 @@ test.describe('Performance loading boundaries', () => {
     await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
   });
 
-  test('TC-PERF-02C: Search control shows a focus indicator for keyboard users', async ({ page }) => {
+  test('TC-PERF-02C: Search control shows a focus indicator for keyboard users', async ({ page, browserName }) => {
     await page.goto('/', { waitUntil: 'load' });
 
     const trigger = page.locator('.site-search-trigger');
     await expect(trigger).toHaveCSS('outline-style', 'none');
 
     await page.locator('header a[href="/"]').first().focus();
-    await page.keyboard.press('Tab');
+    // Safari's full keyboard navigation uses Option+Tab when system tabbing excludes buttons.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
 
     await expect(trigger.locator('button')).toBeFocused();
     await expect(trigger).toHaveCSS('outline-style', 'solid');
@@ -70,6 +71,88 @@ test.describe('Performance loading boundaries', () => {
     await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
     expect(attempts).toBe(2);
     expect(pageErrors).toEqual([]);
+  });
+
+  test('TC-PERF-02D: Loading search preserves the original focused button', async ({ page }) => {
+    let releaseScript!: () => void;
+    const scriptGate = new Promise<void>((resolve) => { releaseScript = resolve; });
+    await page.route('**/pagefind/pagefind-component-ui.js', async (route) => {
+      await scriptGate;
+      await route.continue();
+    });
+    await page.goto('/');
+    const button = page.locator('.site-search-trigger button');
+    const original = await button.elementHandle();
+    const scriptRequest = page.waitForRequest('**/pagefind/pagefind-component-ui.js');
+    await button.focus();
+    await scriptRequest;
+    releaseScript();
+    await expect.poll(() => page.evaluate(() => Boolean(customElements.get('pagefind-modal')))).toBe(true);
+    await expect(button).toBeFocused();
+    expect(await button.evaluate((element, previous) => element === previous, original)).toBe(true);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('TC-PERF-02E: A stylesheet failure reports an error and retries without reloading the script', async ({ page }) => {
+    let attempts = 0;
+    let scripts = 0;
+    let failStyles!: () => void;
+    const styleGate = new Promise<void>((resolve) => { failStyles = resolve; });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('request', (request) => {
+      if (request.url().includes('/pagefind/pagefind-component-ui.js')) scripts += 1;
+    });
+    await page.route('**/pagefind/pagefind-component-ui.css*', async (route) => {
+      attempts += 1;
+      if (attempts === 1) {
+        await styleGate;
+        return route.abort();
+      }
+      return route.continue();
+    });
+    await page.goto('/');
+    const button = page.locator('.site-search-trigger button');
+    await button.dispatchEvent('click');
+    await expect.poll(() => page.evaluate(() => Boolean(customElements.get('pagefind-modal')))).toBe(true);
+    failStyles();
+    await expect(page.locator('#site-search-status')).toContainText('failed to load');
+    await expect(page.locator('pagefind-modal dialog[open]')).toHaveCount(0);
+    await button.dispatchEvent('click');
+    await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
+    await expect(page.locator('#site-search-status')).toBeHidden();
+    expect(attempts).toBe(2);
+    expect(scripts).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('TC-PERF-02F: Search waits for its stylesheet before opening', async ({ page }) => {
+    let releaseStyles!: () => void;
+    const styleGate = new Promise<void>((resolve) => { releaseStyles = resolve; });
+    await page.route('**/pagefind/pagefind-component-ui.css', async (route) => {
+      await styleGate;
+      await route.continue();
+    });
+    await page.goto('/');
+    await page.locator('.site-search-trigger button').dispatchEvent('click');
+    await expect.poll(() => page.evaluate(() => Boolean(customElements.get('pagefind-modal')))).toBe(true);
+    await expect(page.locator('pagefind-modal dialog[open]')).toHaveCount(0);
+    releaseStyles();
+    await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
+  });
+
+  test('TC-PERF-02G: Search shortcuts work before and after loading', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
   });
 
   test('TC-PERF-03: Carousel uses responsive lazy-loaded images', async ({ page }) => {

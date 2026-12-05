@@ -127,6 +127,7 @@ const placeholder = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/
   const container = document.getElementById('carousel-container');
   if (container) {
     let started = false;
+    const disabledByLoader = new Set<HTMLButtonElement>();
     const status = document.getElementById('carousel-status');
     const reload = document.getElementById('carousel-reload');
     reload?.addEventListener('click', () => window.location.reload());
@@ -141,7 +142,9 @@ const placeholder = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/
       started = false;
       status?.classList.remove('hidden');
       container.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
-        button.disabled = button.id !== 'carousel-reload';
+        if (button.id === 'carousel-reload' || button.disabled) return;
+        disabledByLoader.add(button);
+        button.disabled = true;
       });
     };
 
@@ -151,6 +154,8 @@ const placeholder = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/
       try {
         const { initCarousel } = await import('../scripts/carousel');
         initCarousel(container);
+        disabledByLoader.forEach((button) => { button.disabled = false; });
+        disabledByLoader.clear();
         status?.classList.add('hidden');
       } catch {
         showLoadFailure();

@@ -63,7 +63,7 @@ export const initCarousel = (container: HTMLElement) => {
     dots[currentIndex]?.setAttribute('aria-current', 'true');
   };
 
-  const openLightbox = (projectIndex: number, imageIndex = 0) => {
+  const openLightbox = (projectIndex: number, imageIndex = 0, opener: HTMLElement | null = null) => {
     lightboxProjectIndex = (projectIndex + data.length) % data.length;
     const item = data[lightboxProjectIndex];
     if (!item) return;
@@ -79,7 +79,7 @@ export const initCarousel = (container: HTMLElement) => {
     if (lightboxPrev) lightboxPrev.style.visibility = images.length > 1 ? 'visible' : 'hidden';
     if (lightboxNext) lightboxNext.style.visibility = images.length > 1 ? 'visible' : 'hidden';
     if (!lightbox.open) {
-      lightboxOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      lightboxOpener = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       lightbox.showModal();
     }
     lightboxOpen = true;
@@ -139,7 +139,7 @@ export const initCarousel = (container: HTMLElement) => {
 
     const imageButton = target.closest<HTMLElement>('.carousel-image-btn');
     if (imageButton) {
-      openLightbox(Number.parseInt(imageButton.dataset.projectIndex || '0', 10), Number.parseInt(imageButton.dataset.imageIndex || '0', 10));
+      openLightbox(Number.parseInt(imageButton.dataset.projectIndex || '0', 10), Number.parseInt(imageButton.dataset.imageIndex || '0', 10), imageButton);
     }
   });
 

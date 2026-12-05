@@ -109,4 +109,24 @@ test.describe('Screenshot carousel', () => {
     expect(attempts).toBe(2);
     expect(pageErrors).toEqual([]);
   });
+
+  test('TC-F3-07: A successful module retry restores disabled controls', async ({ page }) => {
+    let attempts = 0;
+    await page.route('**/_astro/carousel.*.js*', (route) => {
+      attempts += 1;
+      return attempts === 1 ? route.abort() : route.continue();
+    });
+    await page.goto('/');
+    const carousel = page.locator('#carousel-container');
+    await carousel.scrollIntoViewIfNeeded();
+    await expect(page.locator('#carousel-status')).toBeVisible();
+    await expect(carousel.locator('#carousel-next')).toBeDisabled();
+    await carousel.focus();
+    await expect(carousel).toHaveAttribute('data-carousel-ready', 'true');
+    await expect(page.locator('#carousel-status')).toBeHidden();
+    await expect(carousel.locator('#carousel-next')).toBeEnabled();
+    await carousel.locator('#carousel-next').click();
+    await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Mobile Home Dashboard');
+    expect(attempts).toBe(2);
+  });
 });

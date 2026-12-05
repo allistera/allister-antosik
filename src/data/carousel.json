@@ -12,5 +12,12 @@
     "description": "A mobile-first email dashboard for fast triage with powerful search, labels, snoozing, undo send, and customizable theming.",
     "images": ["/screenshots/mobile-dashboard.webp"],
     "link": "https://github.com/allistera/mobile-dashboard"
+  },
+  {
+    "id": "bookmark-ai",
+    "title": "Bookmark AI",
+    "description": "A Chrome extension that uses AI to automatically save, categorize, and organize your bookmarks into your own hierarchical folder structure.\n\nIt also provides Self-Healing Health Checks: scan, identify, and bulk-resolve dead links, redirects, changed page titles, stale content, and offline domains.",
+    "images": ["/screenshots/bookmark-ai.webp"],
+    "link": ""
   }
 ]

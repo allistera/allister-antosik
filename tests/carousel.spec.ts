@@ -37,7 +37,9 @@ test.describe('Screenshot carousel', () => {
 
     await carousel.focus();
     await page.keyboard.press('ArrowLeft');
-    await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Mobile Home Dashboard');
+    await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Bookmark AI');
+    await page.keyboard.press('ArrowRight');
+    await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Cookie');
   });
 
   test('TC-F3-03: carousel dot controls have usable touch targets', async ({ page }) => {
@@ -128,6 +130,42 @@ test.describe('Screenshot carousel', () => {
     await carousel.locator('#carousel-next').click();
     await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Mobile Home Dashboard');
     expect(attempts).toBe(2);
+  });
+
+  test('TC-F3-09: Bookmark AI shows its description and expands the supplied screenshot', async ({ page }) => {
+    await page.goto('/');
+    const carousel = await initialiseCarousel(page);
+    await carousel.getByRole('button', { name: 'Go to slide 3', exact: true }).click();
+
+    const slide = carousel.locator('.carousel-slide.active');
+    await expect(slide.locator('.carousel-title')).toHaveText('Bookmark AI');
+    await expect(slide.locator('.carousel-description')).toHaveText(
+      'A Chrome extension that uses AI to automatically save, categorize, and organize your bookmarks into your own hierarchical folder structure.\n\n'
+      + 'It also provides Self-Healing Health Checks: scan, identify, and bulk-resolve dead links, redirects, changed page titles, stale content, and offline domains.'
+    );
+    await expect(slide.locator('.carousel-description')).toHaveCSS('white-space', 'pre-line');
+    await expect(slide.locator('.carousel-link')).toHaveText('No Link Available');
+    const thumbnail = slide.locator('.carousel-image');
+    await expect(thumbnail).toHaveAttribute('src', '/screenshots/bookmark-ai-640.webp');
+    await expect(thumbnail).toHaveAttribute('width', '640');
+    await expect(thumbnail).toHaveAttribute('height', '683');
+    await expect(thumbnail).toHaveCSS('object-fit', 'contain');
+    await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+
+    const opener = slide.getByRole('button', { name: 'Open screenshot: Bookmark AI', exact: true });
+    await opener.click();
+    await expect(page.locator('#carousel-lightbox')).toBeVisible();
+    await expect(page.locator('#carousel-lightbox-title')).toHaveText('Bookmark AI');
+    const image = page.locator('#carousel-lightbox-image');
+    await expect(image).toHaveAttribute('src', '/screenshots/bookmark-ai.webp');
+    await expect(image).toHaveAttribute('alt', 'Bookmark AI screenshot 1');
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => ({
+      width: element.naturalWidth,
+      height: element.naturalHeight,
+    }))).toEqual({ width: 902, height: 962 });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#carousel-lightbox')).toBeHidden();
+    await expect(opener).toBeFocused();
   });
 
   test('TC-F3-08: Cookie opens the updated full-resolution screenshot', async ({ page }) => {

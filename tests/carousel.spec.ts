@@ -25,6 +25,21 @@ test.describe('Screenshot carousel', () => {
     await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Cookie');
   });
 
+  test('TC-F3-10: the first activation survives a slow carousel import', async ({ page }) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/_astro/carousel.*.js*', async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto('/');
+    const carousel = page.locator('#carousel-container');
+    await carousel.locator('#carousel-next').click();
+    await expect(carousel).toHaveAttribute('data-carousel-ready', 'false');
+    release();
+    await expect(carousel.locator('.carousel-slide.active .carousel-title')).toHaveText('Mobile Home Dashboard');
+  });
+
   test('TC-F3-02: buttons, dots, and keyboard navigate between slides', async ({ page }) => {
     await page.goto('/');
     const carousel = await initialiseCarousel(page);
@@ -147,6 +162,7 @@ test.describe('Screenshot carousel', () => {
     await expect(slide.locator('.carousel-link')).toHaveText('No Link Available');
     const thumbnail = slide.locator('.carousel-image');
     await expect(thumbnail).toHaveAttribute('src', '/screenshots/bookmark-ai-640.webp');
+    await expect(thumbnail).toHaveAttribute('srcset', '/screenshots/bookmark-ai-640.webp 640w, /screenshots/bookmark-ai.webp 902w');
     await expect(thumbnail).toHaveAttribute('width', '640');
     await expect(thumbnail).toHaveAttribute('height', '683');
     await expect(thumbnail).toHaveCSS('object-fit', 'contain');

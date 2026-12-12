@@ -20,6 +20,13 @@ npm run preview
 
 `npm run build` runs Astro, then [Pagefind](https://pagefind.app) to index `dist/` for site search. Search is available in the header after a production build (dev server has no index until you build once).
 
+## Blog dates
+
+Use ISO dates in frontmatter. Set `pubDate` for publication and optionally
+`updatedDate` for the latest revision. The sitemap and article JSON-LD use
+the revision date when present. Display dates use UTC. A future post becomes
+visible on the first build after its publication time.
+
 ## Publish by email
 
 An email from `me@allisterantosik.com` to `blog@allisterantosik.com` becomes a post. The subject is the title and the body, converted to Markdown, is the content. The post is committed to `main` as `src/content/blog/<title-as-slug>.md`, and Vercel deploys it like any other commit.
@@ -57,8 +64,10 @@ npx vercel --prod
   and `decoding="async"`.
 - Shiki generates code wrappers and copy buttons at build time. One delegated
   browser handler performs clipboard writes; no code blocks are reparented on load.
-- Carousel thumbnails offer 640px, 960px, and 1200px variants; the lightbox keeps
-  the full-size original. Shared source-set logic lives in `src/lib/carousel-images.ts`.
+- Add original WebP screenshots to `public/screenshots/` and reference them in
+  `src/data/carousel.json`. The static screenshot route uses Sharp to generate
+  640px, 960px and 1200px thumbnails below the original width. The lightbox
+  uses the original. Only commit the originals.
 
 ## Quality checks
 
@@ -71,8 +80,8 @@ npx playwright install
 npm test
 ```
 
-`npm run typecheck` uses the native TypeScript 7 compiler. Astro and MDX
-template checking still requires upstream support for the TypeScript 7 compiler
-API; the current check covers the repository's TypeScript and JavaScript files.
+`npm run typecheck` runs TypeScript 7 and checks Astro components with
+`@astrojs/check`. The `tools/astro-check` npm workspace isolates the checker's
+TypeScript 6 peer dependency. A root `npm ci` installs both.
 
 See [PROJECT.md](PROJECT.md) for the current architecture and data flows.

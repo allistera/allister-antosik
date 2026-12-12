@@ -53,7 +53,7 @@ test.describe('Performance loading boundaries', () => {
     await expect(trigger).toHaveCSS('outline-style', 'solid');
   });
 
-  test('TC-PERF-02B: Search retries after its script fails to load', async ({ page }) => {
+  test('TC-PERF-02B: Search retries after its script fails to load', async ({ page }, testInfo) => {
     let attempts = 0;
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
@@ -65,10 +65,18 @@ test.describe('Performance loading boundaries', () => {
 
     const initialButton = page.locator('.site-search-trigger button');
     await initialButton.dispatchEvent('click');
-    await expect(page.locator('#site-search-status')).toContainText('failed to load');
+    const status = page.locator('#site-search-status');
+    await expect(status).toContainText('failed to load');
+    await expect(status).toBeVisible();
+    await expect(status).not.toHaveCSS('clip-path', 'inset(50%)');
+    await testInfo.attach('Search load failure', {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
 
     await initialButton.dispatchEvent('click');
     await expect(page.locator('pagefind-modal dialog[open]')).toBeVisible();
+    await expect(status).toBeHidden();
     expect(attempts).toBe(2);
     expect(pageErrors).toEqual([]);
   });

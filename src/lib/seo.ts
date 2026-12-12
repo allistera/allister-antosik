@@ -1,4 +1,6 @@
-const SITE_SUFFIX = ' - Allister Antosik';
+import { site } from './site.mjs';
+
+const SITE_SUFFIX = ` - ${site.name}`;
 
 /**
  * Keeps the <title> tag within Google's ~60-char SERP cutoff — only appends

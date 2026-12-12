@@ -1,4 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'zod';
+import { publicationSchema } from './lib/publication.mjs';
 import { glob } from 'astro/loaders';
 
 /**
@@ -10,12 +12,10 @@ const blog = defineCollection({
     pattern: '**/*.{md,mdx}',
     base: './src/content/blog',
   }),
-  schema: z.object({
+  schema: publicationSchema.safeExtend({
     title: z.string(),
     description: z.string(),
-    pubDate: z.coerce.date(),
     tags: z.array(z.string()).max(2),
-    draft: z.boolean().optional().default(false),
   }),
 });
 

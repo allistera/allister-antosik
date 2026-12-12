@@ -1,3 +1,4 @@
+import { site } from './src/lib/site.mjs';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -9,7 +10,7 @@ const blogLastmod = getBlogLastmod(new URL('./src/content/blog/', import.meta.ur
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://allisterantosik.com',
+  site: site.url,
   trailingSlash: 'always',
   output: 'static',
   // Explicit Shiki syntax highlighting for Markdown + MDX (not Prism)
@@ -40,5 +41,7 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Let browsers reuse hashed modules between static pages.
+    build: { assetsInlineLimit: (path) => path.endsWith('.js') ? false : undefined },
   },
 });

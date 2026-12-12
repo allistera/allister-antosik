@@ -1,0 +1,11 @@
+{
+  "name": "component-checks",
+  "private": true,
+  "scripts": {
+    "check": "astro-check --root ../.."
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.0"
+  }
+}

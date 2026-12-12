@@ -92,7 +92,7 @@ test.describe('Feature 1: Portfolio Showcase Homepage (R1) - Tier 1 & Tier 2', (
   });
 
   // TC-F1-08: CSS Slow Load Recovery
-  test('TC-F1-08: CSS Slow Load Recovery', async ({ page, context }) => {
+  test('TC-F1-08: CSS Slow Load Recovery', async ({ context }) => {
     // Set up a new page to abort CSS requests
     const cssAbortedPage = await context.newPage();
     await cssAbortedPage.route('**/*.css', route => route.abort());

@@ -1,26 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
+import sharp from 'sharp';
 import { carouselImageSizes, responsiveCarouselImage } from './carousel-images';
 import items from '../data/carousel.json';
 
 describe('carousel image sources', () => {
-  it('includes the intermediate width in every local screenshot source set', () => {
+  it('caps each source set at the original width', async () => {
     for (const item of items) {
       for (const image of item.images) {
-        const responsive = responsiveCarouselImage(image);
-        expect(responsive.srcset).toContain('-960.webp 960w');
-        for (const candidate of responsive.srcset.split(', ')) {
-          const url = candidate.split(' ')[0]!;
-          expect(existsSync(new URL(`../../public${url}`, import.meta.url))).toBe(true);
-        }
+        const responsive = await responsiveCarouselImage(image);
+        const { width } = await sharp(`public${image}`).metadata();
+        expect(responsive.variants.map((variant) => variant.width))
+          .toEqual([640, 960, 1200].filter((size) => size < width));
+        if (width <= 1200) expect(responsive.srcset).toContain(`${image} ${width}w`);
       }
     }
     expect(carouselImageSizes).toContain('calc(100vw - 5rem)');
   });
 
-  it('keeps external and non-screenshot sources unchanged', () => {
+  it('keeps external and non-screenshot sources unchanged', async () => {
     for (const image of ['https://example.com/image.webp', '/blog/diagram.svg', '']) {
-      expect(responsiveCarouselImage(image)).toEqual({ src: image, srcset: '' });
+      expect(await responsiveCarouselImage(image)).toEqual({ src: image, srcset: '', variants: [] });
     }
   });
 });

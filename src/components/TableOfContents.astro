@@ -16,8 +16,8 @@ const entries: TocEntry[] = [];
 for (const heading of headings) {
   if (heading.depth === 2) {
     entries.push({ ...heading, children: [] });
-  } else if (heading.depth === 3 && entries.length > 0) {
-    entries[entries.length - 1].children.push(heading);
+  } else if (heading.depth === 3) {
+    entries.at(-1)?.children.push(heading);
   }
 }
 

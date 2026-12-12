@@ -1,13 +1,14 @@
+import { site as author } from '../lib/site.mjs';
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { getPublishedPosts } from '../lib/posts';
 
 export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
-  const site = context.site ?? new URL('https://allisterantosik.com');
+  const site = context.site ?? new URL(author.url);
 
   return rss({
-    title: 'Allister Antosik — Blog',
+    title: `${author.name} — Blog`,
     description:
       'Notes on SRE, AIOps, automation, reliability, and high-performance systems.',
     site,

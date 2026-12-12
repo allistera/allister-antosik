@@ -1,14 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { load as loadYaml } from 'js-yaml';
-import { z } from 'zod';
-
-// Mirrors the pubDate/draft fields from src/content.config.ts's blog schema.
-// astro:content isn't available from astro.config.mjs (it runs before Astro's
-// Vite pipeline starts), so this subset is kept in sync manually.
-const blogFrontmatterSchema = z.object({
-  pubDate: z.coerce.date(),
-  draft: z.boolean().optional().default(false),
-});
+import { publicationSchema, isPublished, modifiedDate } from './publication.mjs';
 
 /**
  * Parses a blog post's raw file content and returns its pubDate if it's a
@@ -16,14 +8,13 @@ const blogFrontmatterSchema = z.object({
  * future, or has frontmatter that doesn't match the real content schema.
  */
 export function parseBlogFrontmatter(raw, now = new Date()) {
-  const frontmatterBlock = raw.match(/^---\n([\s\S]*?)\n---/)?.[1];
+  const frontmatterBlock = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
   if (!frontmatterBlock) return null;
 
-  const parsed = blogFrontmatterSchema.safeParse(loadYaml(frontmatterBlock));
-  if (!parsed.success || parsed.data.draft) return null;
-  if (parsed.data.pubDate > now) return null;
+  const parsed = publicationSchema.safeParse(loadYaml(frontmatterBlock));
+  if (!parsed.success || !isPublished(parsed.data, now)) return null;
 
-  return { pubDate: parsed.data.pubDate };
+  return parsed.data;
 }
 
 /** Sitemap <lastmod> for blog posts under `blogDir`, keyed by URL path. */
@@ -38,7 +29,7 @@ export function getBlogLastmod(blogDir) {
     if (!result) continue;
 
     const slug = file.replace(/\.(md|mdx)$/, '');
-    lastmodByPath.set(`/blog/${slug}/`, result.pubDate.toISOString());
+    lastmodByPath.set(`/blog/${slug}/`, modifiedDate(result));
   }
 
   return lastmodByPath;

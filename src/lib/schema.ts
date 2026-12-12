@@ -1,67 +1,62 @@
-const SITE = 'https://allisterantosik.com';
-const EMAIL = 'hey@allisterantosik.com';
+import { site, description } from './site.mjs';
+import { modifiedDate } from './publication.mjs';
 
 export const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: 'Allister Antosik',
-  url: SITE,
-  email: EMAIL,
-  jobTitle: 'Lead SRE & AIOps Engineer',
+  name: site.name,
+  url: site.url,
+  email: site.email,
+  jobTitle: site.role,
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Edinburgh',
-    addressRegion: 'Scotland',
+    addressLocality: site.city,
+    addressRegion: site.country,
     addressCountry: 'GB',
   },
   sameAs: [
-    'https://github.com/allistera',
-    'https://www.linkedin.com/in/allisterantosik/',
+    site.github,
+    site.linkedin,
   ],
-  image: `${SITE}/logo.png`,
-  description:
-    'Lead SRE & AIOps Engineer based in Edinburgh, Scotland — automation, reliability, and high-performance systems.',
+  image: `${site.url}/logo.png`,
+  description,
 };
 
 export function blogPostingSchema(opts: {
   title: string;
   description: string;
   url: string;
-  datePublished: Date | string;
+  pubDate: Date;
+  updatedDate?: Date;
   tags?: string[];
   image?: string;
 }) {
-  const date =
-    opts.datePublished instanceof Date
-      ? opts.datePublished.toISOString()
-      : new Date(opts.datePublished).toISOString();
-
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: opts.title,
     description: opts.description,
     url: opts.url,
-    datePublished: date,
-    dateModified: date,
+    datePublished: opts.pubDate.toISOString(),
+    dateModified: modifiedDate(opts),
     author: {
       '@type': 'Person',
-      name: 'Allister Antosik',
-      url: SITE,
-      email: EMAIL,
+      name: site.name,
+      url: site.url,
+      email: site.email,
     },
     publisher: {
       '@type': 'Person',
-      name: 'Allister Antosik',
-      url: SITE,
+      name: site.name,
+      url: site.url,
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': opts.url,
     },
     ...(opts.image
-      ? { image: opts.image.startsWith('http') ? opts.image : `${SITE}${opts.image}` }
-      : { image: `${SITE}/og-default.png` }),
+      ? { image: opts.image.startsWith('http') ? opts.image : `${site.url}${opts.image}` }
+      : { image: `${site.url}${site.image}` }),
     ...(opts.tags?.length ? { keywords: opts.tags.join(', ') } : {}),
   };
 }
@@ -70,10 +65,9 @@ export function websiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Allister Antosik',
-    url: SITE,
-    description:
-      'Lead SRE & AIOps Engineer based in Edinburgh, Scotland — portfolio and blog on automation, reliability, and high-performance systems.',
+    name: site.name,
+    url: site.url,
+    description,
     author: personSchema,
   };
 }

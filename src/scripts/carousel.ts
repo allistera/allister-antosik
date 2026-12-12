@@ -1,24 +1,10 @@
-import { carouselImageSizes, responsiveCarouselImage } from '../lib/carousel-images';
-
 interface CarouselItem {
   id?: string;
   title: string;
   description: string;
-  images: readonly string[];
+  images: readonly { original: string; src: string; srcset: string; width?: number; height?: number }[];
   link?: string;
 }
-
-const setResponsiveSource = (imageElement: HTMLImageElement, image: string) => {
-  const responsive = responsiveCarouselImage(image);
-  imageElement.src = responsive.src;
-  if (responsive.srcset) {
-    imageElement.srcset = responsive.srcset;
-    imageElement.sizes = carouselImageSizes;
-  } else {
-    imageElement.removeAttribute('srcset');
-    imageElement.removeAttribute('sizes');
-  }
-};
 
 export const initCarousel = (container: HTMLElement) => {
   const slidesContainer = container.querySelector<HTMLElement>('#carousel-slides');
@@ -72,7 +58,7 @@ export const initCarousel = (container: HTMLElement) => {
     lightboxImageIndex = (imageIndex + images.length) % images.length;
     const image = images[lightboxImageIndex];
     if (!image) return;
-    lightboxImage.src = image;
+    lightboxImage.src = image.original;
     lightboxImage.alt = `${item.title} screenshot ${lightboxImageIndex + 1}`;
     if (lightboxTitle) lightboxTitle.textContent = item.title;
     if (lightboxCaption) lightboxCaption.textContent = `${lightboxImageIndex + 1} of ${images.length} - ${item.description || ''}`;
@@ -118,7 +104,12 @@ export const initCarousel = (container: HTMLElement) => {
     const next = (current + delta + images.length) % images.length;
     const image = images[next];
     if (!image) return;
-    setResponsiveSource(imageElement, image);
+    imageElement.srcset = image.srcset;
+    imageElement.src = image.src;
+    if (image.width && image.height) {
+      imageElement.width = image.width;
+      imageElement.height = image.height;
+    }
     imageElement.alt = `${item.title} screenshot ${next + 1}`;
     imageButton.dataset.imageIndex = String(next);
     if (counter) counter.textContent = `${next + 1} / ${images.length}`;
@@ -142,27 +133,6 @@ export const initCarousel = (container: HTMLElement) => {
       openLightbox(Number.parseInt(imageButton.dataset.projectIndex || '0', 10), Number.parseInt(imageButton.dataset.imageIndex || '0', 10), imageButton);
     }
   });
-
-  container.addEventListener('keydown', (event) => {
-    if (lightboxOpen || data.length <= 1) return;
-    if (event.key === 'ArrowRight') goToSlide(currentIndex + 1);
-    else if (event.key === 'ArrowLeft') goToSlide(currentIndex - 1);
-    else return;
-    event.preventDefault();
-  });
-
-  let touchStartX = 0;
-  container.addEventListener('touchstart', (event) => {
-    const touch = event.changedTouches.item(0);
-    if (!touch) return;
-    touchStartX = touch.screenX;
-  }, { passive: true });
-  container.addEventListener('touchend', (event) => {
-    const touch = event.changedTouches.item(0);
-    if (!touch) return;
-    const delta = touchStartX - touch.screenX;
-    if (Math.abs(delta) > 50 && data.length > 1) goToSlide(currentIndex + (delta > 0 ? 1 : -1));
-  }, { passive: true });
 
   document.addEventListener('keydown', (event) => {
     if (!lightboxOpen) return;

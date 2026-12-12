@@ -1,3 +1,4 @@
+import { isPublished } from './publication.mjs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type BlogPost = CollectionEntry<'blog'>;
@@ -7,15 +8,8 @@ export async function getPublishedPosts(): Promise<BlogPost[]> {
   const now = new Date();
   const all = await getCollection('blog');
   return all
-    .filter((post) => {
-      if (post.data.draft) return false;
-      if (new Date(post.data.pubDate) > now) return false;
-      return true;
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
-    );
+    .filter((post) => isPublished(post.data, now))
+    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 }
 
 /** Approximate reading time in whole minutes (min 1). */

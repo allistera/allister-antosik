@@ -1,4 +1,6 @@
 ---
+import { formatPostDate } from '@/lib/publication.mjs';
+import { site } from '@/lib/site.mjs';
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -16,7 +18,7 @@ const latestPosts = (await getPublishedPosts())
 ---
 
 <Layout
-  title="Allister Antosik - Lead SRE & AIOps Engineer Portfolio"
+  title={`${site.name} - ${site.role} Portfolio`}
   schema={[websiteSchema(), personSchema]}
 >
   <Header />
@@ -24,15 +26,15 @@ const latestPosts = (await getPublishedPosts())
   <main id="main-content" class="py-12 flex-1 flex flex-col w-full" data-pagefind-body>
     <section class="flex flex-col gap-4 pb-16">
       <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-emerald-400 text-balance">
-        Lead SRE & AIOps Engineer
+        {site.role}
       </h1>
       <p class="text-lg text-zinc-400 max-w-[60ch] leading-relaxed text-pretty">
         I build and run platforms that recover on their own, using automation and machine learning to find and fix failures before people have to.
       </p>
-      <p class="text-sm text-zinc-400 font-mono">// Based in Edinburgh, Scotland</p>
+      <p class="text-sm text-zinc-400 font-mono">// Based in {site.city}, {site.country}</p>
       <div class="flex flex-wrap gap-3 pt-1">
         <a
-          href="mailto:hey@allisterantosik.com"
+          href={`mailto:${site.email}`}
           class="inline-flex min-h-11 items-center gap-2 px-4 rounded bg-emerald-500 text-zinc-950 font-mono text-sm font-bold hover:bg-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
           Email me
@@ -89,11 +91,7 @@ const latestPosts = (await getPublishedPosts())
               <div class="flex flex-col gap-2">
                 <div class="flex justify-between items-center gap-2 text-xs text-zinc-400 font-mono">
                   <span>
-                    {new Date(post.data.pubDate).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
+                    {formatPostDate(post.data.pubDate, true)}
                   </span>
                   <span>{post.readingTime}</span>
                 </div>
@@ -145,10 +143,10 @@ const latestPosts = (await getPublishedPosts())
         </p>
       </div>
       <a
-        href="mailto:hey@allisterantosik.com?subject=Hello%20from%20allisterantosik.com"
+        href={`mailto:${site.email}?subject=Hello%20from%20${new URL(site.url).hostname}`}
         class="inline-flex shrink-0 items-center justify-center gap-2 px-5 py-3 rounded bg-emerald-500 text-zinc-950 font-mono text-sm font-bold hover:bg-emerald-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
       >
-        hey@allisterantosik.com
+        {site.email}
       </a>
     </section>
   </main>

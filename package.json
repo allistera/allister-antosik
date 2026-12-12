@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint \"src/**/*.{astro,ts,mjs,js}\" --max-warnings=0",
-    "typecheck": "astro sync && tsc --noEmit",
+    "typecheck": "astro sync && tsc --noEmit && npm run check --workspace component-checks",
     "test": "playwright test",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
@@ -38,7 +38,11 @@
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "pagefind": "^1.6.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "workspaces": [
+    "tools/astro-check"
+  ]
 }

@@ -1,4 +1,5 @@
 ---
+import { site as info, description as defaultDescription } from '../lib/site.mjs';
 import { SEO } from 'astro-seo';
 import Analytics from '@vercel/analytics/astro';
 
@@ -15,13 +16,13 @@ interface Props {
   ogType?: string;
 }
 
-const site = Astro.site ?? new URL('https://allisterantosik.com');
+const site = Astro.site ?? new URL(info.url);
 
 const {
   title,
-  description = 'Lead SRE & AIOps Engineer based in Edinburgh, Scotland — portfolio and blog on automation, reliability, and high-performance systems.',
+  description = defaultDescription,
   // Wide social card for OG/Twitter; override per-page when needed
-  image = '/og-default.png',
+  image = info.image,
   noindex = false,
   schema,
   ogType = 'website',
@@ -29,7 +30,7 @@ const {
 
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = image.startsWith('http') ? image : new URL(image, site).href;
-const isDefaultOg = image === '/og-default.png' || image.endsWith('/og-default.png');
+const isDefaultOg = image === info.image || image.endsWith(info.image);
 const schemaList = schema
   ? Array.isArray(schema)
     ? schema
@@ -63,7 +64,7 @@ const schemaList = schema
         },
         optional: {
           description,
-          siteName: 'Allister Antosik',
+          siteName: info.name,
         },
         image: {
           url: ogImage,
@@ -71,7 +72,7 @@ const schemaList = schema
           type: 'image/png',
           width: isDefaultOg ? 1200 : 512,
           height: isDefaultOg ? 630 : 512,
-          alt: 'Allister Antosik — Lead SRE & AIOps Engineer',
+          alt: `${info.name} — ${info.role}`,
         },
       }}
       twitter={{
@@ -79,7 +80,7 @@ const schemaList = schema
         title,
         description,
         image: ogImage,
-        imageAlt: 'Allister Antosik — Lead SRE & AIOps Engineer',
+        imageAlt: `${info.name} — ${info.role}`,
       }}
       extend={{
         link: [
@@ -89,7 +90,7 @@ const schemaList = schema
           { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon-48.png' },
           { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
           { rel: 'manifest', href: '/site.webmanifest' },
-          { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml', title: 'Allister Antosik RSS' },
+          { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml', title: `${info.name} RSS` },
         ],
       }}
     />

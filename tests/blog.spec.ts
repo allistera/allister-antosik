@@ -337,4 +337,30 @@ test.describe('Feature 4: Astro Markdown Blog (R4) - Tier 1 & Tier 2', () => {
     await expect(button).toBeEnabled();
     expect(errors).toEqual([]);
   });
+
+  test('TC-F4-20: Latest Writing links to the three newest blog posts in order', async ({ page }) => {
+    await page.goto('/blog/');
+    const newest = await page.locator('#blog-posts-list .blog-post-card a').evaluateAll(
+      (links) => links.slice(0, 3).map((link) => link.getAttribute('href')),
+    );
+    await page.goto('/');
+    const latest = page.locator('section').filter({ hasText: 'Latest Writing' }).locator('article a');
+    await expect(latest).toHaveCount(3);
+    expect(await latest.evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(newest);
+  });
+
+  test('TC-F4-21: Spatial SQL shows the charger query, results and both diagrams', async ({ page }) => {
+    await page.goto('/blog/spatial-sql-for-postgresql/');
+    const article = page.locator('article');
+    await expect(article.locator('pre').filter({ hasText: 'WITH driver AS' })).toContainText(
+      'ST_DWithin(c.location, d.location, 1000)',
+    );
+    await expect(article.locator('tbody td')).toHaveText(['Library', '313', 'Mill Road', '626']);
+    for (const name of [/PostGIS runs inside PostgreSQL/, /27 matches/]) {
+      const diagram = article.getByRole('img', { name });
+      await diagram.scrollIntoViewIfNeeded();
+      await expect(diagram).toHaveAttribute('srcset', /\.webp/);
+      await expect.poll(() => diagram.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+  });
 });

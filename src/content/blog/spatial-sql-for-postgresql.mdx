@@ -1,0 +1,173 @@
+---
+title: "Spatial SQL for PostgreSQL: Find the nearest available EV charger with PostGIS"
+description: "Find available EV chargers within a kilometre using PostgreSQL and PostGIS, then use a spatial join to check parking zones and a GiST index to speed up searches."
+pubDate: 2026-12-15
+tags: ["PostgreSQL", "PostGIS"]
+draft: false
+---
+
+import BlogImage from '@/components/BlogImage.astro';
+import architecture from '@/assets/blog/postgis-architecture.png';
+import spatialIndex from '@/assets/blog/postgis-spatial-index.png';
+
+Imagine opening a map in Livingston to find somewhere to charge your car. The nearest charger is 125 metres away, but someone’s already using it. Another is free, but it’s more than a kilometre away. Which chargers are available within a kilometre, and which one is closest?
+
+If you know SQL, you already know how to write half that query.
+
+```sql
+SELECT name
+FROM chargers
+WHERE available;
+```
+
+The interesting part is what comes after `AND`. How do you express “within a kilometre” when the coordinates on your map are in degrees?
+
+That’s where **spatial SQL** comes in. It lets you use relationships such as distance and containment in the same places you’d normally compare numbers, dates or IDs. In PostgreSQL, the [PostGIS extension](https://postgis.net/) supplies the data types, functions and indexes to do that.
+
+<BlogImage src={architecture} alt="PostGIS runs inside PostgreSQL. Applications use their existing database connection to query spatial data." />
+
+## Give a pair of coordinates a meaning
+
+For this walkthrough, use a fresh PostgreSQL database on a server with PostGIS installed. The four charging sites are fictional. Starting here, you can run the SQL blocks in order.
+
+First, enable the extension in your database. You may need a database administrator to run this step.
+
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+
+CREATE TABLE chargers (
+    id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name text NOT NULL,
+    available boolean NOT NULL,
+    location geography(Point, 4326) NOT NULL
+);
+```
+
+The last column makes three decisions in a single line.
+
+- **`geography`** tells PostGIS to account for the Earth’s curvature when measuring distance.
+- **`Point`** means each row holds one location. A road might use a `LineString`, while a car park boundary might use a `Polygon`.
+- **`4326`** identifies WGS 84, the coordinate reference system commonly used for GPS positions. You’ll often see this identifier called an SRID.
+
+PostGIS also has a `geometry` type, which calculates distances on a flat plane. The units depend on the coordinate system. With `geometry(Point, 4326)`, distances are in degrees. With British National Grid, `geometry(Point, 27700)`, they're in metres.
+
+For our GPS coordinates and a search radius in metres, `geography` makes the query straightforward.
+
+## Add four charging sites
+
+Here’s a compact way to write a point directly in SQL. The text starts with the coordinate system and ends with the coordinates. The `::geography` cast turns it into a spatial value.
+
+```sql
+INSERT INTO chargers (name, available, location) VALUES
+  ('West Gate', false, 'SRID=4326;POINT(-3.518 55.883)'::geography),
+  ('Library',   true,  'SRID=4326;POINT(-3.515 55.883)'::geography),
+  ('Mill Road', true,  'SRID=4326;POINT(-3.510 55.883)'::geography),
+  ('East Park', true,  'SRID=4326;POINT(-3.500 55.883)'::geography);
+```
+
+**Longitude comes first.** Many map interfaces display latitude first, so it’s easy to swap them. Both values in this example would still be valid if reversed. Your query could run perfectly and put every charger in the wrong hemisphere.
+
+When your application already has two numeric values, you can construct the same point with `ST_MakePoint`. We’ll use that approach for the driver's location.
+
+## Ask which chargers are nearby
+
+The driver is at longitude −3.520 and latitude 55.883. Define that point once, then use it to filter and sort the chargers.
+
+```sql
+WITH driver AS (
+    SELECT ST_SetSRID(
+        ST_MakePoint(-3.520, 55.883), 4326
+    )::geography AS location
+)
+SELECT
+    c.name,
+    round(ST_Distance(c.location, d.location)) AS metres
+FROM chargers AS c
+CROSS JOIN driver AS d
+WHERE c.available
+  AND ST_DWithin(c.location, d.location, 1000)
+ORDER BY ST_Distance(c.location, d.location), c.id;
+```
+
+The `driver` query produces a single row. The cross join makes that one location available alongside every charger. Two spatial functions do the rest.
+
+- [ST_DWithin](https://postgis.net/docs/ST_DWithin.html) answers a yes-or-no question. Is the charger within 1,000 metres?
+- [ST_Distance](https://postgis.net/docs/ST_Distance.html) measures how far away it is. We sort by the full distance and round only the displayed value.
+
+You should get two rows.
+
+| Charger | Distance in metres |
+|:---|---:|
+| Library | 313 |
+| Mill Road | 626 |
+
+West Gate is closer than either result, but it’s occupied. East Park is available, but it’s 1,252 metres away. Add `LIMIT 1` before the final semicolon if the app only needs the nearest available charger.
+
+There’s an important product decision hidden in that word *nearest*. These distances follow the Earth’s surface. A river with no nearby crossing could make Library a much longer drive than Mill Road. For driving time, you’d need a road network and a routing engine.
+
+## Join tables using a boundary
+
+Now imagine the council wants to know which chargers fall within a proposed parking zone. You could add a zone ID to every charger, but then someone has to update those IDs whenever the boundary changes.
+
+A **spatial join** lets PostgreSQL work out membership from the shape of the zone.
+
+```sql
+CREATE TABLE parking_zones (
+    name text PRIMARY KEY,
+    boundary geography(Polygon, 4326) NOT NULL
+);
+
+INSERT INTO parking_zones (name, boundary)
+VALUES (
+    'Central',
+    'SRID=4326;POLYGON((
+        -3.519 55.881, -3.512 55.881,
+        -3.512 55.885, -3.519 55.885,
+        -3.519 55.881
+    ))'::geography
+);
+
+SELECT z.name AS zone, c.name AS charger
+FROM parking_zones AS z
+JOIN chargers AS c ON ST_Covers(z.boundary, c.location)
+ORDER BY c.name;
+```
+
+The last coordinate repeats the first to close the polygon. [ST_Covers](https://postgis.net/docs/ST_Covers.html) includes points on the boundary, which makes the edge case explicit.
+
+The Central zone contains **Library and West Gate**. West Gate is back in the results because this query asks where the charger is, regardless of whether it’s free.
+
+## What happens when the table grows?
+
+Scanning four rows is cheap. With hundreds of thousands of charging sites, calculating the distance to every available charger for each map search could become expensive.
+
+Give PostgreSQL a spatial index to work with.
+
+```sql
+CREATE INDEX chargers_location_gist
+    ON chargers USING gist (location);
+
+ANALYZE chargers;
+```
+
+A GiST index lets PostgreSQL narrow down the candidates before PostGIS checks the exact distance. The diagram shows a simplified two-dimensional example.
+
+<BlogImage src={spatialIndex} alt="Of 79 points, 37 fall in the bounding box. The exact radius check leaves 27 matches." />
+
+Look at the corners of the square. Ten points pass the first check but fall outside the circle. The index helps skip irrelevant rows, and the exact calculation removes those last ten.
+
+That’s why we used `ST_DWithin` in the `WHERE` clause. It can use a spatial index directly. A filter such as `ST_Distance(c.location, d.location) <= 1000` generally has to measure the distance for every candidate left by the other filters.
+
+To inspect the plan, put `EXPLAIN (ANALYZE, BUFFERS)` immediately before `WITH driver AS` in the earlier query. On this four-row table, expect PostgreSQL to favour a sequential scan. Reading the whole table may be cheaper than visiting the index. Try the same query with a representative dataset and compare the rows examined and buffers read.
+
+## Try changing the question
+
+Change the radius from `1000` to `500`. Only Library should remain. Then mark West Gate as available and run the 500-metre query again.
+
+```sql
+UPDATE chargers SET available = true WHERE name = 'West Gate';
+```
+
+West Gate should now come first at **125 metres**. You changed one ordinary Boolean value and the map’s best recommendation changed with it. That’s the practical appeal of spatial SQL. Location, availability and distance all participate in the same query.
+
+For a deeper look, the PostGIS workshop has hands-on chapters on [spatial joins](https://postgis.net/workshops/postgis-intro/joins.html) and [spatial indexing](https://postgis.net/workshops/postgis-intro/indexing.html).

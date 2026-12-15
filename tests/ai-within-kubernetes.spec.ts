@@ -4,16 +4,13 @@ const route = '/blog/ai-within-kubernetes/';
 const canonical = `https://allisterantosik.com${route}`;
 
 test.describe('AI Training in Kubernetes article', () => {
-  test('TC-AIK-01: The new article appears in the blog and latest writing', async ({ page }) => {
+  test('TC-AIK-01: The article appears in the blog with tags and reading time', async ({ page }) => {
     await page.goto('/blog/');
-    const card = page.locator('#blog-posts-list .blog-post-card').first();
+    const card = page.locator('#blog-posts-list .blog-post-card').filter({ hasText: 'AI Training in Kubernetes' });
     await expect(card.locator('h2')).toHaveText('AI Training in Kubernetes');
     await expect(card.locator('a')).toHaveAttribute('href', route);
     await expect(card.locator('.blog-card-tag')).toHaveText(['#Kubernetes', '#AI']);
     await expect(card.locator('.reading-time')).toContainText(/\d+ min read/);
-
-    await page.goto('/');
-    await expect(page.getByRole('link', { name: 'AI Training in Kubernetes', exact: true })).toHaveAttribute('href', route);
   });
 
   test('TC-AIK-02: The article renders with publication and SEO metadata', async ({ page }) => {
